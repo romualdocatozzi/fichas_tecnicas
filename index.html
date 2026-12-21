@@ -171,6 +171,21 @@
       color: #ff9d5c;
     }
 
+    .ficha-foto-wrap {
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .ficha-foto {
+      display: block;
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+    }
+
     .meta-line {
       display: flex;
       flex-wrap: wrap;
@@ -263,6 +278,7 @@
     body.view-a4 .ficha-title { color: #111111; }
     body.view-a4 .tag { background: #f2f2f2; color: #222; border-color: #bbb; }
     body.view-a4 .section-label { color: #333; }
+    body.view-a4 .ficha-foto-wrap { border-color: #444; background: #f7f7f7; }
     body.view-a4 table.ing-table th { background: #efefef; color: #111; }
     body.view-a4 table.ing-table th,
     body.view-a4 table.ing-table td { border-color: #444; }
@@ -294,6 +310,7 @@
         break-inside: avoid;
       }
       .ficha-title { color: #000 !important; }
+      .ficha-foto { max-height: 190px; }
       table.ing-table th, table.ing-table td {
         border-color: #000 !important;
         color: #000 !important;
@@ -425,7 +442,7 @@
           </div>
           <div class="field">
             <label for="f_FOTO_URL">FOTO_URL</label>
-            <input type="text" id="f_FOTO_URL" placeholder="Opcional" />
+            <input type="text" id="f_FOTO_URL" placeholder="Ex: IMAGENS/DryRub_PorkRibs.jpg" />
           </div>
         </div>
 
@@ -455,7 +472,7 @@
   <script>
     // FIXE AQUI A URL DO SEU APP DA WEB DO APPS SCRIPT (terminada em /exec)
     // Exemplo: const API_URL_PADRAO = "https://script.google.com/macros/s/SEU_ID/exec";
-    const API_URL_PADRAO = "https://script.google.com/macros/s/AKfycbxln8jcWN5Xv6ra2aCDjoTBwd8gKNpvNcVSVwuvp-jFFKwcF7Ds5FcUUuYVIwVHpgGV/exec";
+    const API_URL_PADRAO = "";
 
     const FICHAS_EXEMPLO = [
       {
@@ -598,6 +615,13 @@
 
       container.innerHTML = filtradas.map((f) => {
         const itens = parseIngredientes(f.INGREDIENTES);
+        const fotoUrl = (f.FOTO_URL || "").trim();
+
+        const fotoHtml = fotoUrl
+          ? `<div class="ficha-foto-wrap">
+              <img class="ficha-foto" src="${escapeHtml(fotoUrl)}" alt="${escapeHtml(f.NOME)}" loading="lazy" onerror="this.closest('.ficha-foto-wrap').style.display='none'" />
+            </div>`
+          : "";
 
         const tabelaHtml = itens.length
           ? `<table class="ing-table">
@@ -626,6 +650,8 @@
               <h3 class="ficha-title">${escapeHtml(f.NOME)}</h3>
             </div>
 
+            ${fotoHtml}
+
             <div class="meta-line">
               ${f.TIPO ? `<span class="tag">Tipo: ${escapeHtml(f.TIPO)}</span>` : ""}
               ${f.CATEGORIA ? `<span class="tag">Cat: ${escapeHtml(f.CATEGORIA)}</span>` : ""}
@@ -653,8 +679,7 @@
             ` : ""}
 
             <div class="meta-line">
-              ${f.CRIACAO ? `<span>Criação: ${escapeHtml(f.CRIACAO)}</span>` : ""}
-              ${f.ATUALIZACAO ? `<span>Atualização: ${escapeHtml(f.ATUALIZACAO)}</span>` : ""}
+              ${f.CRIACAO ? `<span>Criação: ${escapeHtml(f.CRIACAO)}</span>` : ""} ${f.ATUALIZACAO ? `<span>Atualização: ${escapeHtml(f.ATUALIZACAO)}</span>` : ""}
             </div>
 
             <div class="card-actions">
@@ -668,97 +693,4 @@
 
     function openForm(ficha = null) {
       document.getElementById("modalTitle").textContent = ficha ? "Editar Ficha Técnica" : "Nova Ficha Técnica";
-      document.getElementById("editRow").value = ficha ? ficha.row : "";
-      document.getElementById("f_NOME").value = ficha ? ficha.NOME : "";
-      document.getElementById("f_TIPO").value = ficha ? ficha.TIPO : "";
-      document.getElementById("f_CATEGORIA").value = ficha ? ficha.CATEGORIA : "";
-      document.getElementById("f_TEMPO_PREPARO").value = ficha ? ficha.TEMPO_PREPARO : "";
-      document.getElementById("f_VALIDADE").value = ficha ? ficha.VALIDADE : "";
-      document.getElementById("f_CRIACAO").value = ficha ? ficha.CRIACAO : "";
-      document.getElementById("f_ATUALIZACAO").value = ficha ? ficha.ATUALIZACAO : "";
-      document.getElementById("f_FOTO_URL").value = ficha ? ficha.FOTO_URL : "";
-      document.getElementById("f_OBSERVACOES").value = ficha ? ficha.OBSERVACOES : "";
-      document.getElementById("f_INGREDIENTES").value = ficha ? ficha.INGREDIENTES : "";
-      document.getElementById("f_MODO_PREPARO").value = ficha ? ficha.MODO_PREPARO : "";
-      document.getElementById("modalBackdrop").classList.add("open");
-    }
-
-    function closeForm() {
-      document.getElementById("modalBackdrop").classList.remove("open");
-    }
-
-    function editarFicha(rowNum) {
-      const ficha = fichasCache.find((item) => Number(item.row) === Number(rowNum));
-      if (ficha) openForm(ficha);
-    }
-
-    async function enviarAcao(corpo) {
-      const url = getApiUrl();
-      if (!url) {
-        mostrarMensagem("Configure a URL da API (/exec) em API_URL_PADRAO antes de salvar na planilha.", "err");
-        return null;
-      }
-
-      const pin = document.getElementById("pinInput").value.trim();
-      const payload = { ...corpo, pin };
-
-      const resp = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-
-      const data = await resp.json();
-      if (!data.ok) {
-        throw new Error(data.erro || "Operação recusada pela API.");
-      }
-      return data;
-    }
-
-    async function salvarFicha(event) {
-      event.preventDefault();
-      const rowVal = document.getElementById("editRow").value;
-      const ficha = {
-        NOME: document.getElementById("f_NOME").value.trim(),
-        TIPO: document.getElementById("f_TIPO").value.trim(),
-        CATEGORIA: document.getElementById("f_CATEGORIA").value.trim(),
-        TEMPO_PREPARO: document.getElementById("f_TEMPO_PREPARO").value.trim(),
-        VALIDADE: document.getElementById("f_VALIDADE").value.trim(),
-        CRIACAO: document.getElementById("f_CRIACAO").value.trim(),
-        ATUALIZACAO: document.getElementById("f_ATUALIZACAO").value.trim(),
-        OBSERVACOES: document.getElementById("f_OBSERVACOES").value.trim(),
-        INGREDIENTES: document.getElementById("f_INGREDIENTES").value.trim(),
-        MODO_PREPARO: document.getElementById("f_MODO_PREPARO").value.trim(),
-        FOTO_URL: document.getElementById("f_FOTO_URL").value.trim()
-      };
-
-      try {
-        if (rowVal) {
-          await enviarAcao({ action: "update", row: Number(rowVal), ficha });
-          mostrarMensagem("Ficha atualizada com sucesso na aba DB_FICHAS.", "ok");
-        } else {
-          await enviarAcao({ action: "create", ficha });
-          mostrarMensagem("Nova ficha criada com sucesso na aba DB_FICHAS.", "ok");
-        }
-        closeForm();
-        await carregarFichas();
-      } catch (err) {
-        mostrarMensagem("Erro ao salvar: " + err.message, "err");
-      }
-    }
-
-    async function excluirFicha(rowNum, nome) {
-      if (!confirm("Excluir a ficha '" + nome + "' da aba DB_FICHAS?")) return;
-      try {
-        await enviarAcao({ action: "delete", row: Number(rowNum) });
-        mostrarMensagem("Ficha excluída da aba DB_FICHAS.", "ok");
-        await carregarFichas();
-      } catch (err) {
-        mostrarMensagem("Erro ao excluir: " + err.message, "err");
-      }
-    }
-
-    carregarFichas();
-  </script>
-</body>
-</html>
+      document.
