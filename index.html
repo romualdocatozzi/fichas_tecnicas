@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fichas Técnicas — DB_FICHAS</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #182028;
+      --surface-2: #212c37;
+      --text: #eef2f6;
+      --muted: #9fb0c0;
+      --accent: #e07a38;
+      --accent-hover: #c96626;
+      --border: #2e3c4a;
+      --danger: #d9534f;
+      --ok: #2e9e6b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    /* Barra superior */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      font-size: 1.05rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-status {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 0.92rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 11px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+
+    button:hover { background: #2c3a48; }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover { background: var(--accent-hover); }
+
+    button.danger {
+      background: transparent;
+      border-color: var(--danger);
+      color: #ff8a87;
+    }
+
+    button.danger:hover { background: var(--danger); color: #fff; }
+
+    button.active-view {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Área principal */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .toolbar input[type="search"] { min-width: 220px; flex: 1; }
+    .toolbar input[type="password"] { width: 130px; }
+
+    .msg-banner {
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .msg-banner.show { display: block; }
+    .msg-banner.ok { border-color: var(--ok); color: #9ce6c2; }
+    .msg-banner.err { border-color: var(--danger); color: #ffb3b0; }
+
+    /* Grade de fichas */
+    .fichas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
+
+    .ficha-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ficha-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .ficha-title {
+      margin: 0;
+      font-size: 1.05rem;
+      color: #ff9d5c;
+    }
+
+    .meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .tag {
+      background: var(--surface-2);
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    table.ing-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    table.ing-table th,
+    table.ing-table td {
+      border: 1px solid var(--border);
+      padding: 5px 7px;
+      text-align: left;
+    }
+
+    table.ing-table th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 3px;
+      font-weight: bold;
+    }
+
+    .pre-text {
+      white-space: pre-line;
+      font-size: 0.88rem;
+      margin: 0;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Visual: Modo Celular (coluna única estreita) */
+    body.view-mobile .container { max-width: 440px; }
+    body.view-mobile .fichas-grid { grid-template-columns: 1fr; }
+
+    /* Visual: Modo A4 (simula folha A4 na tela e formata para impressão) */
+    body.view-a4 {
+      background: #475059;
+    }
+
+    body.view-a4 .container {
+      max-width: 210mm;
+      background: #ffffff;
+      color: #111111;
+      padding: 15mm;
+      margin: 16px auto;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    body.view-a4 .fichas-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    body.view-a4 .ficha-card {
+      background: #ffffff;
+      color: #111111;
+      border: 1.5px solid #222222;
+      border-radius: 4px;
+      page-break-inside: avoid;
+    }
+
+    body.view-a4 .ficha-title { color: #111111; }
+    body.view-a4 .tag { background: #f2f2f2; color: #222; border-color: #bbb; }
+    body.view-a4 .section-label { color: #333; }
+    body.view-a4 table.ing-table th { background: #efefef; color: #111; }
+    body.view-a4 table.ing-table th,
+    body.view-a4 table.ing-table td { border-color: #444; }
+    body.view-a4 .card-actions { display: none; }
+
+    @media print {
+      body, body.view-a4 {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .topbar, .toolbar, .msg-banner, .card-actions, .modal-backdrop {
+        display: none !important;
+      }
+      body.view-a4 .container, .container {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+      }
+      .fichas-grid {
+        grid-template-columns: 1fr !important;
+        gap: 14px !important;
+      }
+      .ficha-card {
+        background: #fff !important;
+        color: #000 !important;
+        border: 1px solid #000 !important;
+        break-inside: avoid;
+      }
+      .ficha-title { color: #000 !important; }
+      table.ing-table th, table.ing-table td {
+        border-color: #000 !important;
+        color: #000 !important;
+      }
+      table.ing-table th { background: #eee !important; }
+    }
+
+    /* Modal CRUD */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+
+    .modal h2 { margin: 0 0 14px; font-size: 1.15rem; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    textarea { resize: vertical; min-height: 90px; }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body class="view-desktop">
+  <header class="topbar">
+    <div class="brand">
+      <span>Fichas Técnicas</span>
+      <span id="statusBadge" class="badge-status">Aguardando API</span>
+    </div>
+
+    <div class="controls">
+      <button type="button" id="btnViewMobile" onclick="setView('mobile')">Celular</button>
+      <button type="button" id="btnViewDesktop" class="active-view" onclick="setView('desktop')">Desktop</button>
+      <button type="button" id="btnViewA4" onclick="setView('a4')">Impressão A4</button>
+      <button type="button" onclick="window.print()">Imprimir / PDF</button>
+      <button type="button" class="primary" onclick="openForm()">+ Nova Ficha</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <input type="search" id="searchInput" placeholder="Buscar por nome, ingrediente ou categoria..." oninput="renderFichas()" />
+      <select id="filterTipo" onchange="renderFichas()">
+        <option value="">Todos os tipos</option>
+      </select>
+      <input type="password" id="pinInput" placeholder="PIN (se houver)" title="PIN de edição configurado no Apps Script" />
+      <button type="button" onclick="carregarFichas()">Atualizar</button>
+    </div>
+
+    <div id="msgBanner" class="msg-banner"></div>
+
+    <section id="fichasContainer" class="fichas-grid"></section>
+  </main>
+
+  <!-- Modal Criar / Editar -->
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <h2 id="modalTitle">Nova Ficha Técnica</h2>
+      <form id="fichaForm" onsubmit="salvarFicha(event)">
+        <input type="hidden" id="editRow" />
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="f_NOME">NOME *</label>
+            <input type="text" id="f_NOME" required />
+          </div>
+          <div class="field">
+            <label for="f_TIPO">TIPO</label>
+            <input type="text" id="f_TIPO" placeholder="Ex: TEMPERO, MOLHO" />
+          </div>
+          <div class="field">
+            <label for="f_CATEGORIA">CATEGORIA</label>
+            <input type="text" id="f_CATEGORIA" placeholder="Ex: DRY RUB, CURA" />
+          </div>
+          <div class="field">
+            <label for="f_TEMPO_PREPARO">TEMPO_PREPARO</label>
+            <input type="text" id="f_TEMPO_PREPARO" placeholder="Ex: 10 MIN" />
+          </div>
+          <div class="field">
+            <label for="f_VALIDADE">VALIDADE</label>
+            <input type="text" id="f_VALIDADE" placeholder="Ex: 60 DIAS" />
+          </div>
+          <div class="field">
+            <label for="f_CRIACAO">CRIACAO</label>
+            <input type="text" id="f_CRIACAO" placeholder="Ex: 21/12/2026" />
+          </div>
+          <div class="field">
+            <label for="f_ATUALIZACAO">ATUALIZACAO</label>
+            <input type="text" id="f_ATUALIZACAO" placeholder="Ex: 21/12/2026" />
+          </div>
+          <div class="field">
+            <label for="f_FOTO_URL">FOTO_URL</label>
+            <input type="text" id="f_FOTO_URL" placeholder="Opcional" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f_OBSERVACOES">OBSERVACOES</label>
+          <textarea id="f_OBSERVACOES" style="min-height: 60px;"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="f_INGREDIENTES">INGREDIENTES (1 por linha: NOME | QTD | MEDIDA)</label>
+          <textarea id="f_INGREDIENTES" placeholder="AÇUCAR MASCAVO | 4000 | GRAMAS&#10;SAL FINO | 1250 | GRAMAS"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="f_MODO_PREPARO">MODO_PREPARO</label>
+          <textarea id="f_MODO_PREPARO"></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" onclick="closeForm()">Cancelar</button>
+          <button type="submit" class="primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // FIXE AQUI A URL DO SEU APP DA WEB DO APPS SCRIPT (terminada em /exec)
+    // Exemplo: const API_URL_PADRAO = "https://script.google.com/macros/s/SEU_ID/exec";
+    const API_URL_PADRAO = "https://script.google.com/macros/s/AKfycbxln8jcWN5Xv6ra2aCDjoTBwd8gKNpvNcVSVwuvp-jFFKwcF7Ds5FcUUuYVIwVHpgGV/exec";
+
+    const FICHAS_EXEMPLO = [
+      {
+        row: 2,
+        NOME: "RUB PORK RIBS",
+        TIPO: "TEMPERO",
+        CATEGORIA: "DRY RUB",
+        TEMPO_PREPARO: "10 MIN",
+        VALIDADE: "60 DIAS",
+        CRIACAO: "01/01/2017",
+        ATUALIZACAO: "01/01/2025",
+        OBSERVACOES: "PORCIONAR A VÁCUO E PRESERVAR EM LOCAL FRESCO E SECO",
+        INGREDIENTES: "AÇUCAR MASCAVO | 4000 | GRAMAS\nSAL FINO | 1250 | GRAMAS\nPÁPRICA DEFUMADA | 40 | GRAMAS",
+        MODO_PREPARO: "PENEIRE TODOS OS ITENS JUNTOS E MISTURE BEM USANDO UM FUÊ\nTEMPERATURA INTERNA FINAL DA COSTELINHA É 89º",
+        FOTO_URL: ""
+      }
+    ];
+
+    let fichasCache = [];
+
+    function getApiUrl() {
+      const padrao = API_URL_PADRAO.trim();
+      if (padrao) {
+        localStorage.removeItem("FICHAS_API_URL");
+        return padrao;
+      }
+      return (localStorage.getItem("FICHAS_API_URL") || "").trim();
+    }
+
+    function mostrarMensagem(texto, tipo = "ok") {
+      const el = document.getElementById("msgBanner");
+      el.textContent = texto;
+      el.className = "msg-banner show " + tipo;
+    }
+
+    function limparMensagem() {
+      const el = document.getElementById("msgBanner");
+      el.className = "msg-banner";
+      el.textContent = "";
+    }
+
+    function setView(mode) {
+      document.body.classList.remove("view-mobile", "view-desktop", "view-a4");
+      document.body.classList.add("view-" + mode);
+
+      document.getElementById("btnViewMobile").classList.toggle("active-view", mode === "mobile");
+      document.getElementById("btnViewDesktop").classList.toggle("active-view", mode === "desktop");
+      document.getElementById("btnViewA4").classList.toggle("active-view", mode === "a4");
+    }
+
+    async function carregarFichas() {
+      const url = getApiUrl();
+      const badge = document.getElementById("statusBadge");
+
+      if (!url) {
+        fichasCache = FICHAS_EXEMPLO;
+        badge.textContent = "Modo exemplo (sem URL /exec)";
+        mostrarMensagem("URL da API ainda não configurada em API_URL_PADRAO. Exibindo ficha de exemplo.", "err");
+        atualizarFiltroTipos();
+        renderFichas();
+        return;
+      }
+
+      badge.textContent = "Carregando...";
+      limparMensagem();
+
+      try {
+        const resp = await fetch(url, { method: "GET" });
+        const data = await resp.json();
+        if (!data.ok) {
+          throw new Error(data.erro || "Erro ao ler dados.");
+        }
+        fichasCache = Array.isArray(data.fichas) ? data.fichas : [];
+        badge.textContent = "Conectado (" + fichasCache.length + " fichas)";
+        atualizarFiltroTipos();
+        renderFichas();
+      } catch (err) {
+        badge.textContent = "Erro de conexão";
+        mostrarMensagem("Falha ao buscar fichas: " + err.message, "err");
+      }
+    }
+
+    function atualizarFiltroTipos() {
+      const select = document.getElementById("filterTipo");
+      const valorAtual = select.value;
+      const tipos = [...new Set(fichasCache.map((f) => (f.TIPO || "").trim()).filter(Boolean))].sort();
+
+      select.innerHTML = '<option value="">Todos os tipos</option>';
+      for (const t of tipos) {
+        const opt = document.createElement("option");
+        opt.value = t;
+        opt.textContent = t;
+        if (t === valorAtual) opt.selected = true;
+        select.appendChild(opt);
+      }
+    }
+
+    function parseIngredientes(texto) {
+      if (!texto) return [];
+      return String(texto)
+        .split(/\r?\n/)
+        .map((linha) => linha.trim())
+        .filter(Boolean)
+        .map((linha) => {
+          const partes = linha.split("|").map((p) => p.trim());
+          return {
+            item: partes[0] || "",
+            qtd: partes[1] || "",
+            medida: partes[2] || ""
+          };
+        });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderFichas() {
+      const termo = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const tipoFiltro = document.getElementById("filterTipo").value;
+      const container = document.getElementById("fichasContainer");
+
+      const filtradas = fichasCache.filter((f) => {
+        if (tipoFiltro && (f.TIPO || "").trim() !== tipoFiltro) return false;
+        if (!termo) return true;
+        const blob = [f.NOME, f.TIPO, f.CATEGORIA, f.INGREDIENTES, f.MODO_PREPARO, f.OBSERVACOES]
+          .join(" ")
+          .toLowerCase();
+        return blob.includes(termo);
+      });
+
+      if (!filtradas.length) {
+        container.innerHTML = "<p>Nenhuma ficha encontrada.</p>";
+        return;
+      }
+
+      container.innerHTML = filtradas.map((f) => {
+        const itens = parseIngredientes(f.INGREDIENTES);
+
+        const tabelaHtml = itens.length
+          ? `<table class="ing-table">
+              <thead>
+                <tr>
+                  <th>Ingrediente</th>
+                  <th>Qtd</th>
+                  <th>Medida</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${itens.map((i) => `
+                  <tr>
+                    <td>${escapeHtml(i.item)}</td>
+                    <td>${escapeHtml(i.qtd)}</td>
+                    <td>${escapeHtml(i.medida)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>`
+          : "<p class='pre-text'>Sem ingredientes cadastrados.</p>";
+
+        return `
+          <article class="ficha-card">
+            <div class="ficha-header">
+              <h3 class="ficha-title">${escapeHtml(f.NOME)}</h3>
+            </div>
+
+            <div class="meta-line">
+              ${f.TIPO ? `<span class="tag">Tipo: ${escapeHtml(f.TIPO)}</span>` : ""}
+              ${f.CATEGORIA ? `<span class="tag">Cat: ${escapeHtml(f.CATEGORIA)}</span>` : ""}
+              ${f.TEMPO_PREPARO ? `<span class="tag">Tempo: ${escapeHtml(f.TEMPO_PREPARO)}</span>` : ""}
+              ${f.VALIDADE ? `<span class="tag">Validade: ${escapeHtml(f.VALIDADE)}</span>` : ""}
+            </div>
+
+            ${f.OBSERVACOES ? `
+              <div>
+                <div class="section-label">Observações</div>
+                <p class="pre-text">${escapeHtml(f.OBSERVACOES)}</p>
+              </div>
+            ` : ""}
+
+            <div>
+              <div class="section-label">Itens do Preparo</div>
+              ${tabelaHtml}
+            </div>
+
+            ${f.MODO_PREPARO ? `
+              <div>
+                <div class="section-label">Modo de Preparo</div>
+                <p class="pre-text">${escapeHtml(f.MODO_PREPARO)}</p>
+              </div>
+            ` : ""}
+
+            <div class="meta-line">
+              ${f.CRIACAO ? `<span>Criação: ${escapeHtml(f.CRIACAO)}</span>` : ""}
+              ${f.ATUALIZACAO ? `<span>Atualização: ${escapeHtml(f.ATUALIZACAO)}</span>` : ""}
+            </div>
+
+            <div class="card-actions">
+              <button type="button" onclick="editarFicha(${f.row})">Editar</button>
+              <button type="button" class="danger" onclick="excluirFicha(${f.row}, '${escapeHtml(f.NOME).replace(/'/g, "\\'")}')">Excluir</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openForm(ficha = null) {
+      document.getElementById("modalTitle").textContent = ficha ? "Editar Ficha Técnica" : "Nova Ficha Técnica";
+      document.getElementById("editRow").value = ficha ? ficha.row : "";
+      document.getElementById("f_NOME").value = ficha ? ficha.NOME : "";
+      document.getElementById("f_TIPO").value = ficha ? ficha.TIPO : "";
+      document.getElementById("f_CATEGORIA").value = ficha ? ficha.CATEGORIA : "";
+      document.getElementById("f_TEMPO_PREPARO").value = ficha ? ficha.TEMPO_PREPARO : "";
+      document.getElementById("f_VALIDADE").value = ficha ? ficha.VALIDADE : "";
+      document.getElementById("f_CRIACAO").value = ficha ? ficha.CRIACAO : "";
+      document.getElementById("f_ATUALIZACAO").value = ficha ? ficha.ATUALIZACAO : "";
+      document.getElementById("f_FOTO_URL").value = ficha ? ficha.FOTO_URL : "";
+      document.getElementById("f_OBSERVACOES").value = ficha ? ficha.OBSERVACOES : "";
+      document.getElementById("f_INGREDIENTES").value = ficha ? ficha.INGREDIENTES : "";
+      document.getElementById("f_MODO_PREPARO").value = ficha ? ficha.MODO_PREPARO : "";
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeForm() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    function editarFicha(rowNum) {
+      const ficha = fichasCache.find((item) => Number(item.row) === Number(rowNum));
+      if (ficha) openForm(ficha);
+    }
+
+    async function enviarAcao(corpo) {
+      const url = getApiUrl();
+      if (!url) {
+        mostrarMensagem("Configure a URL da API (/exec) em API_URL_PADRAO antes de salvar na planilha.", "err");
+        return null;
+      }
+
+      const pin = document.getElementById("pinInput").value.trim();
+      const payload = { ...corpo, pin };
+
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await resp.json();
+      if (!data.ok) {
+        throw new Error(data.erro || "Operação recusada pela API.");
+      }
+      return data;
+    }
+
+    async function salvarFicha(event) {
+      event.preventDefault();
+      const rowVal = document.getElementById("editRow").value;
+      const ficha = {
+        NOME: document.getElementById("f_NOME").value.trim(),
+        TIPO: document.getElementById("f_TIPO").value.trim(),
+        CATEGORIA: document.getElementById("f_CATEGORIA").value.trim(),
+        TEMPO_PREPARO: document.getElementById("f_TEMPO_PREPARO").value.trim(),
+        VALIDADE: document.getElementById("f_VALIDADE").value.trim(),
+        CRIACAO: document.getElementById("f_CRIACAO").value.trim(),
+        ATUALIZACAO: document.getElementById("f_ATUALIZACAO").value.trim(),
+        OBSERVACOES: document.getElementById("f_OBSERVACOES").value.trim(),
+        INGREDIENTES: document.getElementById("f_INGREDIENTES").value.trim(),
+        MODO_PREPARO: document.getElementById("f_MODO_PREPARO").value.trim(),
+        FOTO_URL: document.getElementById("f_FOTO_URL").value.trim()
+      };
+
+      try {
+        if (rowVal) {
+          await enviarAcao({ action: "update", row: Number(rowVal), ficha });
+          mostrarMensagem("Ficha atualizada com sucesso na aba DB_FICHAS.", "ok");
+        } else {
+          await enviarAcao({ action: "create", ficha });
+          mostrarMensagem("Nova ficha criada com sucesso na aba DB_FICHAS.", "ok");
+        }
+        closeForm();
+        await carregarFichas();
+      } catch (err) {
+        mostrarMensagem("Erro ao salvar: " + err.message, "err");
+      }
+    }
+
+    async function excluirFicha(rowNum, nome) {
+      if (!confirm("Excluir a ficha '" + nome + "' da aba DB_FICHAS?")) return;
+      try {
+        await enviarAcao({ action: "delete", row: Number(rowNum) });
+        mostrarMensagem("Ficha excluída da aba DB_FICHAS.", "ok");
+        await carregarFichas();
+      } catch (err) {
+        mostrarMensagem("Erro ao excluir: " + err.message, "err");
+      }
+    }
+
+    carregarFichas();
+  </script>
+</body>
+</html>
