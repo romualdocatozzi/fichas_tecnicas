@@ -299,8 +299,19 @@
         max-width: 145px;
       }
 
-      .ficha-topo-grid {
-        grid-template-columns: 1fr;
+      .ficha-topo-grid,
+      .ficha-topo-grid.sem-foto {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .ficha-detalhes-col,
+      .ficha-foto-wrap {
+        min-width: 0;
+        width: 100%;
+      }
+
+      .ficha-foto {
+        max-height: 220px;
       }
 
       .ficha-list-item {
