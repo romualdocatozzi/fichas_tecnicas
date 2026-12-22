@@ -26,6 +26,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
+      font-size: 12pt;
     }
 
     /* Barra superior */
@@ -187,22 +188,47 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      font-size: 0.78rem;
+      font-size: 12pt;
       color: var(--muted);
     }
 
     .tag {
       background: var(--surface-2);
-      padding: 2px 7px;
+      padding: 3px 8px;
       border-radius: 4px;
       border: 1px solid var(--border);
+      font-size: 12pt;
     }
 
-    /* Detalhes dentro do modal de ficha */
+    /* Detalhes da ficha (modal e página A4) */
     .ficha-detalhe {
       display: flex;
       flex-direction: column;
       gap: 12px;
+      font-size: 12pt;
+    }
+
+    .ficha-topo-grid {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .ficha-topo-grid.sem-foto {
+      grid-template-columns: 1fr;
+    }
+
+    .ficha-detalhes-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12pt;
+    }
+
+    .detalhe-item {
+      font-size: 12pt;
+      line-height: 1.4;
     }
 
     .modal-sticky-header {
@@ -216,9 +242,10 @@
       flex-shrink: 0;
     }
 
-    .modal.modal-ficha .ficha-title {
+    .modal.modal-ficha .ficha-title,
+    .ficha-title {
       margin: 0;
-      font-size: 1rem;
+      font-size: 1.05rem;
       line-height: 1.25;
       color: #ff9d5c;
     }
@@ -240,14 +267,14 @@
     .ficha-foto {
       display: block;
       width: 100%;
-      max-height: 260px;
+      max-height: 270px;
       object-fit: cover;
     }
 
     table.ing-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.88rem;
+      font-size: 12pt;
     }
 
     table.ing-table th,
@@ -255,62 +282,142 @@
       border: 1px solid var(--border);
       padding: 6px 8px;
       text-align: left;
+      font-size: 12pt;
     }
 
     table.ing-table th {
       background: var(--surface-2);
       color: var(--muted);
-      font-size: 0.8rem;
+      font-weight: 700;
     }
 
     .section-label {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
+      font-size: 12pt;
+      font-weight: 700;
+      color: var(--text);
       margin-bottom: 4px;
-      font-weight: bold;
     }
 
     .pre-text {
       white-space: pre-line;
-      font-size: 0.92rem;
+      font-size: 12pt;
       margin: 0;
+    }
+
+    /* Contêiner de páginas A4: apenas visualização e impressão, sem CRUD */
+    #a4PagesContainer {
+      display: none;
+    }
+
+    .a4-toolbar {
+      width: 210mm;
+      margin: 14px auto 0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .a4-page-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      color: #111111;
+      padding: 14mm 15mm;
+      margin: 14px auto 20px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+      border-radius: 2px;
+      font-size: 12pt;
+    }
+
+    .a4-page-sheet .ficha-title {
+      color: #111111;
+      font-size: 1.3rem;
+      border-bottom: 1.5px solid #222222;
+      padding-bottom: 6px;
+    }
+
+    .a4-page-sheet .tag {
+      background: #f2f2f2;
+      color: #222222;
+      border-color: #bbbbbb;
+    }
+
+    .a4-page-sheet .section-label { color: #111111; font-weight: 700; font-size: 12pt; }
+    .a4-page-sheet .detalhe-item,
+    .a4-page-sheet .pre-text,
+    .a4-page-sheet .meta-line { color: #111111; font-size: 12pt; }
+    .a4-page-sheet .ficha-foto-wrap { border-color: #444444; background: #f7f7f7; }
+    .a4-page-sheet .ficha-foto { max-height: 180px; }
+
+    .a4-page-sheet table.ing-table th {
+      background: #efefef;
+      color: #111111;
+    }
+
+    .a4-page-sheet table.ing-table th,
+    .a4-page-sheet table.ing-table td {
+      border-color: #444444;
+      color: #111111;
+      font-size: 12pt;
     }
 
     /* Visual: Modo Celular */
     body.view-mobile .container { max-width: 440px; }
+    body.view-mobile .ficha-topo-grid { grid-template-columns: 1fr; }
 
-    /* Visual: Modo A4 */
+    /* Visual: Modo A4 na tela (sem CRUD nem lista) */
     body.view-a4 {
       background: #475059;
     }
 
+    body.view-a4 .btn-crud,
+    body.view-a4 .toolbar,
     body.view-a4 .container {
-      max-width: 210mm;
-      background: #ffffff;
-      color: #111111;
-      padding: 15mm;
-      margin: 16px auto;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+      display: none !important;
     }
 
-    body.view-a4 .ficha-list-item {
-      background: #ffffff;
-      color: #111111;
-      border-color: #333333;
+    body.view-a4 #a4PagesContainer {
+      display: block;
+      padding: 6px 16px 24px;
     }
 
-    body.view-a4 .ficha-list-title { color: #111111; }
-    body.view-a4 .tag { background: #f2f2f2; color: #222; border-color: #bbb; }
+    /* Impressão: cada ficha na sua própria página A4 */
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
 
     @media print {
-      body, body.view-a4 {
+      body, body.view-a4, body.view-mobile {
         background: #ffffff !important;
         color: #000000 !important;
+        font-size: 12pt !important;
       }
-      .topbar, .toolbar, .msg-banner {
+
+      .topbar, .toolbar, .msg-banner, .container, .modal-backdrop, .a4-toolbar {
         display: none !important;
+      }
+
+      #a4PagesContainer {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .a4-page-sheet {
+        width: 100% !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 4mm !important;
+        box-shadow: none !important;
+        border: none !important;
+        break-after: page;
+        page-break-after: always;
+      }
+
+      .a4-page-sheet:last-child {
+        break-after: auto;
+        page-break-after: auto;
       }
     }
 
@@ -410,8 +517,8 @@
       <button type="button" id="btnViewMobile" onclick="setView('mobile')">Celular</button>
       <button type="button" id="btnViewDesktop" class="active-view" onclick="setView('desktop')">Desktop</button>
       <button type="button" id="btnViewA4" onclick="setView('a4')">Impressão A4</button>
-      <button type="button" onclick="window.print()">Imprimir / PDF</button>
-      <button type="button" class="primary" onclick="openForm()">+ Nova Ficha</button>
+      <button type="button" onclick="imprimirTodasA4()">Imprimir / PDF</button>
+      <button type="button" class="primary btn-crud" onclick="openForm()">+ Nova Ficha</button>
     </div>
   </header>
 
@@ -432,6 +539,14 @@
 
     <section id="fichasContainer" class="fichas-list"></section>
   </main>
+
+  <!-- Visualização Impressão A4: todas as fichas técnicas, 1 por página, sem CRUD -->
+  <section id="a4PagesContainer" aria-label="Impressão A4 das Fichas Técnicas">
+    <div class="a4-toolbar">
+      <button type="button" class="primary" onclick="imprimirTodasA4()">Imprimir todas as fichas (A4)</button>
+    </div>
+    <div id="a4SheetsList"></div>
+  </section>
 
   <!-- Modal Visualizar Ficha -->
   <div id="viewModalBackdrop" class="modal-backdrop" onclick="if(event.target === this) closeViewModal()">
@@ -535,6 +650,8 @@
     ];
 
     let fichasCache = [];
+    let fichasFiltradasAtual = [];
+    let fichaAbertaRow = null;
 
     function getApiUrl() {
       const padrao = API_URL_PADRAO.trim();
@@ -576,6 +693,14 @@
       document.getElementById("btnViewMobile").classList.toggle("active-view", mode === "mobile");
       document.getElementById("btnViewDesktop").classList.toggle("active-view", mode === "desktop");
       document.getElementById("btnViewA4").classList.toggle("active-view", mode === "a4");
+
+      if (mode === "a4") {
+        closeViewModal();
+        closeForm();
+        renderA4Pages(fichasCache);
+      } else {
+        renderA4Pages(fichasFiltradasAtual);
+      }
     }
 
     async function carregarFichas() {
@@ -662,6 +787,116 @@
         .replace(/"/g, "&quot;");
     }
 
+    function montarDetalheFichaHtml(f, incluirTituloNoCorpo = false) {
+      const itens = parseIngredientes(f.INGREDIENTES);
+      const caminhoFoto = resolverCaminhoFoto(f.FOTO_URL);
+      const temFoto = Boolean(caminhoFoto);
+
+      const fotoHtml = temFoto
+        ? `<div class="ficha-foto-wrap">
+            <img class="ficha-foto" src="${escapeHtml(caminhoFoto)}" alt="${escapeHtml(f.NOME)}" loading="lazy" onerror="this.closest('.ficha-foto-wrap').style.display='none'; this.closest('.ficha-topo-grid').classList.add('sem-foto');" />
+          </div>`
+        : "";
+
+      const detalhesEsquerdaHtml = `
+        <div class="ficha-detalhes-col">
+          ${f.TIPO ? `<div class="detalhe-item"><strong>Tipo:</strong> ${escapeHtml(f.TIPO)}</div>` : ""}
+          ${f.CATEGORIA ? `<div class="detalhe-item"><strong>Categoria:</strong> ${escapeHtml(f.CATEGORIA)}</div>` : ""}
+          ${f.TEMPO_PREPARO ? `<div class="detalhe-item"><strong>Tempo:</strong> ${escapeHtml(f.TEMPO_PREPARO)}</div>` : ""}
+          ${f.VALIDADE ? `<div class="detalhe-item"><strong>Validade:</strong> ${escapeHtml(f.VALIDADE)}</div>` : ""}
+        </div>
+      `;
+
+      const tabelaHtml = itens.length
+        ? `<table class="ing-table">
+            <thead>
+              <tr>
+                <th>Ingrediente</th>
+                <th>Qtd</th>
+                <th>Medida</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${itens.map((i) => `
+                <tr>
+                  <td>${escapeHtml(i.item)}</td>
+                  <td>${escapeHtml(i.qtd)}</td>
+                  <td>${escapeHtml(i.medida)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>`
+        : "<p class='pre-text'>Sem ingredientes cadastrados.</p>";
+
+      return `
+        <div class="ficha-detalhe">
+          ${incluirTituloNoCorpo ? `<h2 class="ficha-title">${escapeHtml(f.NOME)}</h2>` : ""}
+
+          <div class="ficha-topo-grid ${temFoto ? "" : "sem-foto"}">
+            ${detalhesEsquerdaHtml}
+            ${fotoHtml}
+          </div>
+
+          ${f.OBSERVACOES ? `
+            <div>
+              <div class="section-label">OBSERVAÇÕES</div>
+              <p class="pre-text">${escapeHtml(f.OBSERVACOES)}</p>
+            </div>
+          ` : ""}
+
+          <div>
+            <div class="section-label">ITENS DO PREPARO</div>
+            ${tabelaHtml}
+          </div>
+
+          ${f.MODO_PREPARO ? `
+            <div>
+              <div class="section-label">MODO DE PREPARO</div>
+              <p class="pre-text">${escapeHtml(f.MODO_PREPARO)}</p>
+            </div>
+          ` : ""}
+
+          <div class="meta-line">
+            ${f.CRIACAO ? `<span><strong>Criação:</strong> ${escapeHtml(f.CRIACAO)}</span>` : ""}
+            ${f.ATUALIZACAO ? `<span><strong>Atualização:</strong> ${escapeHtml(f.ATUALIZACAO)}</span>` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderA4Pages(listaFichas) {
+      const sheetsContainer = document.getElementById("a4SheetsList");
+      const fichasParaRender = Array.isArray(listaFichas) && listaFichas.length ? listaFichas : fichasCache;
+
+      if (!fichasParaRender.length) {
+        sheetsContainer.innerHTML = "";
+        return;
+      }
+
+      sheetsContainer.innerHTML = fichasParaRender.map((f) => `
+        <article class="a4-page-sheet">
+          ${montarDetalheFichaHtml(f, true)}
+        </article>
+      `).join("");
+    }
+
+    function imprimirFichaEspecifica(rowNum) {
+      const f = fichasCache.find((item) => Number(item.row) === Number(rowNum));
+      if (!f) return;
+      renderA4Pages([f]);
+      window.print();
+      renderA4Pages(document.body.classList.contains("view-a4") ? fichasCache : fichasFiltradasAtual);
+    }
+
+    function imprimirTodasA4() {
+      if (fichaAbertaRow !== null) {
+        imprimirFichaEspecifica(fichaAbertaRow);
+        return;
+      }
+      renderA4Pages(fichasCache);
+      window.print();
+    }
+
     function renderFichas() {
       const termo = (document.getElementById("searchInput").value || "").toLowerCase().trim();
       const tipoFiltro = document.getElementById("filterTipo").value;
@@ -677,6 +912,9 @@
           .toLowerCase();
         return blob.includes(termo);
       });
+
+      fichasFiltradasAtual = filtradas;
+      renderA4Pages(document.body.classList.contains("view-a4") ? fichasCache : filtradas);
 
       if (!filtradas.length) {
         container.innerHTML = "<p>Nenhuma ficha encontrada.</p>";
@@ -703,80 +941,17 @@
       const f = fichasCache.find((item) => Number(item.row) === Number(rowNum));
       if (!f) return;
 
-      const itens = parseIngredientes(f.INGREDIENTES);
-      const caminhoFoto = resolverCaminhoFoto(f.FOTO_URL);
-
-      const fotoHtml = caminhoFoto
-        ? `<div class="ficha-foto-wrap">
-            <img class="ficha-foto" src="${escapeHtml(caminhoFoto)}" alt="${escapeHtml(f.NOME)}" loading="lazy" onerror="this.closest('.ficha-foto-wrap').style.display='none'" />
-          </div>`
-        : "";
-
-      const tabelaHtml = itens.length
-        ? `<table class="ing-table">
-            <thead>
-              <tr>
-                <th>Ingrediente</th>
-                <th>Qtd</th>
-                <th>Medida</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${itens.map((i) => `
-                <tr>
-                  <td>${escapeHtml(i.item)}</td>
-                  <td>${escapeHtml(i.qtd)}</td>
-                  <td>${escapeHtml(i.medida)}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>`
-        : "<p class='pre-text'>Sem ingredientes cadastrados.</p>";
+      fichaAbertaRow = Number(f.row);
 
       document.getElementById("viewModalHeader").innerHTML = `
         <h2 class="ficha-title">${escapeHtml(f.NOME)}</h2>
       `;
 
-      document.getElementById("viewModalBody").innerHTML = `
-        <div class="ficha-detalhe">
-          ${fotoHtml}
-
-          <div class="meta-line">
-            ${f.TIPO ? `<span class="tag">Tipo: ${escapeHtml(f.TIPO)}</span>` : ""}
-            ${f.CATEGORIA ? `<span class="tag">Cat: ${escapeHtml(f.CATEGORIA)}</span>` : ""}
-            ${f.TEMPO_PREPARO ? `<span class="tag">Tempo: ${escapeHtml(f.TEMPO_PREPARO)}</span>` : ""}
-            ${f.VALIDADE ? `<span class="tag">Validade: ${escapeHtml(f.VALIDADE)}</span>` : ""}
-          </div>
-
-          ${f.OBSERVACOES ? `
-            <div>
-              <div class="section-label">Observações</div>
-              <p class="pre-text">${escapeHtml(f.OBSERVACOES)}</p>
-            </div>
-          ` : ""}
-
-          <div>
-            <div class="section-label">Itens do Preparo</div>
-            ${tabelaHtml}
-          </div>
-
-          ${f.MODO_PREPARO ? `
-            <div>
-              <div class="section-label">Modo de Preparo</div>
-              <p class="pre-text">${escapeHtml(f.MODO_PREPARO)}</p>
-            </div>
-          ` : ""}
-
-          <div class="meta-line">
-            ${f.CRIACAO ? `<span>Criação: ${escapeHtml(f.CRIACAO)}</span>` : ""}
-            ${f.ATUALIZACAO ? `<span>Atualização: ${escapeHtml(f.ATUALIZACAO)}</span>` : ""}
-          </div>
-        </div>
-      `;
-
+      document.getElementById("viewModalBody").innerHTML = montarDetalheFichaHtml(f, false);
       document.getElementById("viewModalBody").scrollTop = 0;
 
       document.getElementById("viewModalActions").innerHTML = `
+        <button type="button" class="primary" onclick="imprimirFichaEspecifica(${f.row})">Imprimir A4</button>
         <button type="button" onclick="closeViewModal(); editarFicha(${f.row});">Editar</button>
         <button type="button" class="danger" onclick="excluirFicha(${f.row}, '${escapeHtml(f.NOME).replace(/'/g, "\\'")}', true)">Excluir</button>
       `;
@@ -785,6 +960,7 @@
     }
 
     function closeViewModal() {
+      fichaAbertaRow = null;
       document.getElementById("viewModalBackdrop").classList.remove("open");
     }
 
