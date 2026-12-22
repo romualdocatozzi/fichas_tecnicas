@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Fichas Técnicas — DB_FICHAS</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     :root {
       --bg: #0f1419;
@@ -318,20 +319,38 @@
     }
 
     .a4-page-sheet {
-      width: 210mm;
-      min-height: 297mm;
+      width: 190mm;
       background: #ffffff;
       color: #111111;
-      padding: 14mm 15mm;
+      padding: 8mm 10mm;
       margin: 14px auto 20px;
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
       border-radius: 2px;
       font-size: 10pt;
-      line-height: 1.4;
+      line-height: 1.32;
     }
 
-    .a4-page-sheet .ficha-detalhe,
-    .a4-page-sheet .ficha-detalhes-col,
+    .a4-page-sheet .ficha-detalhe {
+      gap: 7px;
+      font-size: 10pt;
+      color: #111111;
+    }
+
+    .a4-page-sheet .ficha-topo-grid {
+      grid-template-columns: 1fr 220px;
+      gap: 10px;
+    }
+
+    .a4-page-sheet .ficha-topo-grid.sem-foto {
+      grid-template-columns: 1fr;
+    }
+
+    .a4-page-sheet .ficha-detalhes-col {
+      gap: 3px;
+      font-size: 10pt;
+      color: #111111;
+    }
+
     .a4-page-sheet .detalhe-item,
     .a4-page-sheet .section-label,
     .a4-page-sheet .pre-text,
@@ -341,14 +360,21 @@
     .a4-page-sheet table.ing-table th,
     .a4-page-sheet table.ing-table td {
       font-size: 10pt;
+      line-height: 1.3;
       color: #111111;
+    }
+
+    .a4-page-sheet table.ing-table th,
+    .a4-page-sheet table.ing-table td {
+      padding: 3px 6px;
+      border-color: #444444;
     }
 
     .a4-page-sheet .ficha-title {
       color: #111111;
       font-size: 14pt;
       border-bottom: 1.5px solid #222222;
-      padding-bottom: 6px;
+      padding-bottom: 4px;
     }
 
     .a4-page-sheet .tag {
@@ -356,18 +382,28 @@
       border-color: #bbbbbb;
     }
 
-    .a4-page-sheet .section-label { font-weight: 700; }
-    .a4-page-sheet .ficha-foto-wrap { border-color: #444444; background: #f7f7f7; }
-    .a4-page-sheet .ficha-foto { max-height: 180px; }
+    .a4-page-sheet .section-label {
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .a4-page-sheet .ficha-foto-wrap {
+      border-color: #444444;
+      background: #f7f7f7;
+    }
+
+    .a4-page-sheet .ficha-foto {
+      max-height: 135px;
+    }
 
     .a4-page-sheet table.ing-table th {
       background: #efefef;
       font-weight: 700;
     }
 
-    .a4-page-sheet table.ing-table th,
-    .a4-page-sheet table.ing-table td {
-      border-color: #444444;
+    .a4-page-break {
+      page-break-after: always;
+      break-after: page;
     }
 
     /* Visual: Modo Celular */
@@ -390,10 +426,10 @@
       padding: 6px 16px 24px;
     }
 
-    /* Impressão / PDF: cada ficha na sua própria página A4, corpo 10 exceto o título */
+    /* Impressão: cada ficha na sua própria página A4, corpo 10 exceto o título */
     @page {
       size: A4 portrait;
-      margin: 10mm;
+      margin: 8mm;
     }
 
     @media print {
@@ -417,34 +453,14 @@
         width: 100% !important;
         min-height: 0 !important;
         margin: 0 !important;
-        padding: 4mm !important;
+        padding: 0 !important;
         box-shadow: none !important;
         border: none !important;
         font-size: 10pt !important;
-        break-after: page;
-        page-break-after: always;
       }
 
       .a4-page-sheet .ficha-title {
         font-size: 14pt !important;
-      }
-
-      .a4-page-sheet .ficha-detalhe,
-      .a4-page-sheet .ficha-detalhes-col,
-      .a4-page-sheet .detalhe-item,
-      .a4-page-sheet .section-label,
-      .a4-page-sheet .pre-text,
-      .a4-page-sheet .meta-line,
-      .a4-page-sheet .tag,
-      .a4-page-sheet table.ing-table,
-      .a4-page-sheet table.ing-table th,
-      .a4-page-sheet table.ing-table td {
-        font-size: 10pt !important;
-      }
-
-      .a4-page-sheet:last-child {
-        break-after: auto;
-        page-break-after: auto;
       }
     }
 
@@ -570,7 +586,7 @@
   <section id="a4PagesContainer" aria-label="Impressão e PDF das Fichas Técnicas">
     <div class="a4-toolbar">
       <button type="button" class="primary" onclick="imprimirFichasA4()">Imprimir Fichas</button>
-      <button type="button" onclick="baixarPdfFichasA4()">Baixar PDF</button>
+      <button type="button" id="btnBaixarPdf" onclick="baixarPdfFichasA4()">Baixar PDF</button>
     </div>
     <div id="a4SheetsList"></div>
   </section>
@@ -821,7 +837,7 @@
 
       const fotoHtml = temFoto
         ? `<div class="ficha-foto-wrap">
-            <img class="ficha-foto" src="${escapeHtml(caminhoFoto)}" alt="${escapeHtml(f.NOME)}" loading="lazy" onerror="this.closest('.ficha-foto-wrap').style.display='none'; this.closest('.ficha-topo-grid').classList.add('sem-foto');" />
+            <img class="ficha-foto" src="${escapeHtml(caminhoFoto)}" alt="${escapeHtml(f.NOME)}" onerror="this.closest('.ficha-foto-wrap').style.display='none'; this.closest('.ficha-topo-grid').classList.add('sem-foto');" />
           </div>`
         : "";
 
@@ -897,8 +913,8 @@
         return;
       }
 
-      sheetsContainer.innerHTML = fichasParaRender.map((f) => `
-        <article class="a4-page-sheet">
+      sheetsContainer.innerHTML = fichasParaRender.map((f, idx) => `
+        <article class="a4-page-sheet ${idx < fichasParaRender.length - 1 ? "a4-page-break" : ""}">
           ${montarDetalheFichaHtml(f, true)}
         </article>
       `).join("");
@@ -921,23 +937,42 @@
       window.print();
     }
 
-    function baixarPdfFichasA4() {
-      const tituloAnterior = document.title;
-      if (fichaAbertaRow !== null) {
-        const f = fichasCache.find((item) => Number(item.row) === Number(fichaAbertaRow));
-        if (f) {
-          document.title = (f.NOME || "Ficha_Tecnica").replace(/[\\/:*?"<>|]+/g, "_");
-          renderA4Pages([f]);
-          window.print();
-          document.title = tituloAnterior;
-          renderA4Pages(document.body.classList.contains("view-a4") ? fichasCache : fichasFiltradasAtual);
-          return;
+    async function baixarPdfFichasA4() {
+      const btn = document.getElementById("btnBaixarPdf");
+      const textoOriginal = btn ? btn.textContent : "Baixar PDF";
+
+      renderA4Pages(fichasCache);
+      const sheetsContainer = document.getElementById("a4SheetsList");
+
+      if (typeof window.html2pdf !== "function") {
+        window.print();
+        return;
+      }
+
+      try {
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "Gerando PDF...";
+        }
+
+        const opt = {
+          margin: [8, 8, 8, 8],
+          filename: "Fichas_Técnicas.PDF",
+          image: { type: "jpeg", quality: 0.92 },
+          html2canvas: { scale: 1.5, useCORS: true, logging: false },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+          pagebreak: { mode: "css" }
+        };
+
+        await window.html2pdf().set(opt).from(sheetsContainer).save();
+      } catch (err) {
+        window.print();
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = textoOriginal;
         }
       }
-      document.title = "Fichas_Tecnicas_A4";
-      renderA4Pages(fichasCache);
-      window.print();
-      document.title = tituloAnterior;
     }
 
     function renderFichas() {
