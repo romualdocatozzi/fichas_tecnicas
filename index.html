@@ -109,7 +109,7 @@
 
     /* Área principal */
     .container {
-      max-width: 1200px;
+      max-width: 1100px;
       margin: 0 auto;
       padding: 16px;
     }
@@ -139,51 +139,48 @@
     .msg-banner.ok { border-color: var(--ok); color: #9ce6c2; }
     .msg-banner.err { border-color: var(--danger); color: #ffb3b0; }
 
-    /* Grade de fichas */
-    .fichas-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 14px;
-    }
-
-    .ficha-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
+    /* Lista inicial de fichas */
+    .fichas-list {
       display: flex;
       flex-direction: column;
+      gap: 8px;
+    }
+
+    .ficha-list-item {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
     }
 
-    .ficha-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
+    .ficha-list-item:hover {
+      background: var(--surface-2);
+      border-color: var(--accent);
     }
 
-    .ficha-title {
-      margin: 0;
-      font-size: 1.05rem;
+    .ficha-list-main {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ficha-list-title {
+      font-size: 1rem;
+      font-weight: bold;
       color: #ff9d5c;
     }
 
-    .ficha-foto-wrap {
-      width: 100%;
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-    }
-
-    .ficha-foto {
-      display: block;
-      width: 100%;
-      max-height: 220px;
-      object-fit: cover;
+    .ficha-list-arrow {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
     }
 
     .meta-line {
@@ -201,23 +198,69 @@
       border: 1px solid var(--border);
     }
 
+    /* Detalhes dentro do modal de ficha */
+    .ficha-detalhe {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-sticky-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .modal.modal-ficha .ficha-title {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.25;
+      color: #ff9d5c;
+    }
+
+    .modal-scroll-body {
+      padding: 14px 18px;
+      overflow-y: auto;
+      flex: 1 1 auto;
+    }
+
+    .ficha-foto-wrap {
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .ficha-foto {
+      display: block;
+      width: 100%;
+      max-height: 260px;
+      object-fit: cover;
+    }
+
     table.ing-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
     }
 
     table.ing-table th,
     table.ing-table td {
       border: 1px solid var(--border);
-      padding: 5px 7px;
+      padding: 6px 8px;
       text-align: left;
     }
 
     table.ing-table th {
       background: var(--surface-2);
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.8rem;
     }
 
     .section-label {
@@ -225,30 +268,20 @@
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--muted);
-      margin-bottom: 3px;
+      margin-bottom: 4px;
       font-weight: bold;
     }
 
     .pre-text {
       white-space: pre-line;
-      font-size: 0.88rem;
+      font-size: 0.92rem;
       margin: 0;
     }
 
-    .card-actions {
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-      margin-top: auto;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-    }
-
-    /* Visual: Modo Celular (coluna única estreita) */
+    /* Visual: Modo Celular */
     body.view-mobile .container { max-width: 440px; }
-    body.view-mobile .fichas-grid { grid-template-columns: 1fr; }
 
-    /* Visual: Modo A4 (simula folha A4 na tela e formata para impressão) */
+    /* Visual: Modo A4 */
     body.view-a4 {
       background: #475059;
     }
@@ -262,67 +295,30 @@
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
     }
 
-    body.view-a4 .fichas-grid {
-      grid-template-columns: 1fr;
-      gap: 20px;
-    }
-
-    body.view-a4 .ficha-card {
+    body.view-a4 .ficha-list-item {
       background: #ffffff;
       color: #111111;
-      border: 1.5px solid #222222;
-      border-radius: 4px;
-      page-break-inside: avoid;
+      border-color: #333333;
     }
 
-    body.view-a4 .ficha-title { color: #111111; }
+    body.view-a4 .ficha-list-title { color: #111111; }
     body.view-a4 .tag { background: #f2f2f2; color: #222; border-color: #bbb; }
-    body.view-a4 .section-label { color: #333; }
-    body.view-a4 .ficha-foto-wrap { border-color: #444; background: #f7f7f7; }
-    body.view-a4 table.ing-table th { background: #efefef; color: #111; }
-    body.view-a4 table.ing-table th,
-    body.view-a4 table.ing-table td { border-color: #444; }
-    body.view-a4 .card-actions { display: none; }
 
     @media print {
       body, body.view-a4 {
         background: #ffffff !important;
         color: #000000 !important;
       }
-      .topbar, .toolbar, .msg-banner, .card-actions, .modal-backdrop {
+      .topbar, .toolbar, .msg-banner {
         display: none !important;
       }
-      body.view-a4 .container, .container {
-        max-width: 100% !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        box-shadow: none !important;
-      }
-      .fichas-grid {
-        grid-template-columns: 1fr !important;
-        gap: 14px !important;
-      }
-      .ficha-card {
-        background: #fff !important;
-        color: #000 !important;
-        border: 1px solid #000 !important;
-        break-inside: avoid;
-      }
-      .ficha-title { color: #000 !important; }
-      .ficha-foto { max-height: 190px; }
-      table.ing-table th, table.ing-table td {
-        border-color: #000 !important;
-        color: #000 !important;
-      }
-      table.ing-table th { background: #eee !important; }
     }
 
-    /* Modal CRUD */
+    /* Modais */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.75);
       display: none;
       align-items: center;
       justify-content: center;
@@ -337,13 +333,20 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       width: 100%;
-      max-width: 680px;
+      max-width: 700px;
       max-height: 90vh;
       overflow-y: auto;
       padding: 18px;
     }
 
-    .modal h2 { margin: 0 0 14px; font-size: 1.15rem; }
+    .modal.modal-ficha {
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal h2 { margin: 0 0 12px; font-size: 1.15rem; }
 
     .form-grid {
       display: grid;
@@ -367,9 +370,32 @@
 
     .modal-footer {
       display: flex;
-      justify-content: flex-end;
+      flex-wrap: wrap;
+      justify-content: space-between;
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .modal.modal-ficha .modal-footer {
+      margin-top: 0;
+      padding: 7px 14px;
+      gap: 6px;
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+
+    .modal.modal-ficha .modal-footer button {
+      padding: 4px 10px;
+      font-size: 0.84rem;
+      line-height: 1.25;
+    }
+
+    .modal-footer-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
   </style>
 </head>
@@ -395,17 +421,32 @@
       <select id="filterTipo" onchange="renderFichas()">
         <option value="">Todos os tipos</option>
       </select>
+      <select id="filterCategoria" onchange="renderFichas()">
+        <option value="">Todas as categorias</option>
+      </select>
       <input type="password" id="pinInput" placeholder="PIN (se houver)" title="PIN de edição configurado no Apps Script" />
       <button type="button" onclick="carregarFichas()">Atualizar</button>
     </div>
 
     <div id="msgBanner" class="msg-banner"></div>
 
-    <section id="fichasContainer" class="fichas-grid"></section>
+    <section id="fichasContainer" class="fichas-list"></section>
   </main>
 
+  <!-- Modal Visualizar Ficha -->
+  <div id="viewModalBackdrop" class="modal-backdrop" onclick="if(event.target === this) closeViewModal()">
+    <div class="modal modal-ficha">
+      <div id="viewModalHeader" class="modal-sticky-header"></div>
+      <div id="viewModalBody" class="modal-scroll-body"></div>
+      <div class="modal-footer">
+        <div class="modal-footer-group" id="viewModalActions"></div>
+        <button type="button" onclick="closeViewModal()">Fechar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Criar / Editar -->
-  <div id="modalBackdrop" class="modal-backdrop">
+  <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target === this) closeForm()">
     <div class="modal">
       <h2 id="modalTitle">Nova Ficha Técnica</h2>
       <form id="fichaForm" onsubmit="salvarFicha(event)">
@@ -442,7 +483,7 @@
           </div>
           <div class="field">
             <label for="f_FOTO_URL">FOTO_URL</label>
-            <input type="text" id="f_FOTO_URL" placeholder="Ex: IMAGENS/DryRub_PorkRibs.jpg" />
+            <input type="text" id="f_FOTO_URL" placeholder="Ex: DryRub_PorkRibs.jpg" />
           </div>
         </div>
 
@@ -462,17 +503,19 @@
         </div>
 
         <div class="modal-footer">
-          <button type="button" onclick="closeForm()">Cancelar</button>
-          <button type="submit" class="primary">Salvar</button>
+          <div class="modal-footer-group"></div>
+          <div class="modal-footer-group">
+            <button type="button" onclick="closeForm()">Cancelar</button>
+            <button type="submit" class="primary">Salvar</button>
+          </div>
         </div>
       </form>
     </div>
   </div>
 
   <script>
-    // FIXE AQUI A URL DO SEU APP DA WEB DO APPS SCRIPT (terminada em /exec)
-    // Exemplo: const API_URL_PADRAO = "https://script.google.com/macros/s/SEU_ID/exec";
-    const API_URL_PADRAO = "";
+    const API_URL_PADRAO = "https://script.google.com/macros/s/AKfycbxln8jcWN5Xv6ra2aCDjoTBwd8gKNpvNcVSVwuvp-jFFKwcF7Ds5FcUUuYVIwVHpgGV/exec";
+    const PASTA_IMAGENS = "IMGS/";
 
     const FICHAS_EXEMPLO = [
       {
@@ -487,7 +530,7 @@
         OBSERVACOES: "PORCIONAR A VÁCUO E PRESERVAR EM LOCAL FRESCO E SECO",
         INGREDIENTES: "AÇUCAR MASCAVO | 4000 | GRAMAS\nSAL FINO | 1250 | GRAMAS\nPÁPRICA DEFUMADA | 40 | GRAMAS",
         MODO_PREPARO: "PENEIRE TODOS OS ITENS JUNTOS E MISTURE BEM USANDO UM FUÊ\nTEMPERATURA INTERNA FINAL DA COSTELINHA É 89º",
-        FOTO_URL: ""
+        FOTO_URL: "DryRub_PorkRibs.jpg"
       }
     ];
 
@@ -500,6 +543,18 @@
         return padrao;
       }
       return (localStorage.getItem("FICHAS_API_URL") || "").trim();
+    }
+
+    function resolverCaminhoFoto(fotoUrl) {
+      const limpo = String(fotoUrl || "").trim().replace(/^\/+/, "");
+      if (!limpo) return "";
+      if (/^(https?:\/\/|data:image\/)/i.test(String(fotoUrl || "").trim())) {
+        return String(fotoUrl || "").trim();
+      }
+      if (/^(\.\/|IMGS\/)/i.test(limpo)) {
+        return limpo.replace(/^\.\//, "");
+      }
+      return PASTA_IMAGENS + limpo;
     }
 
     function mostrarMensagem(texto, tipo = "ok") {
@@ -531,7 +586,7 @@
         fichasCache = FICHAS_EXEMPLO;
         badge.textContent = "Modo exemplo (sem URL /exec)";
         mostrarMensagem("URL da API ainda não configurada em API_URL_PADRAO. Exibindo ficha de exemplo.", "err");
-        atualizarFiltroTipos();
+        atualizarFiltros();
         renderFichas();
         return;
       }
@@ -547,7 +602,7 @@
         }
         fichasCache = Array.isArray(data.fichas) ? data.fichas : [];
         badge.textContent = "Conectado (" + fichasCache.length + " fichas)";
-        atualizarFiltroTipos();
+        atualizarFiltros();
         renderFichas();
       } catch (err) {
         badge.textContent = "Erro de conexão";
@@ -555,18 +610,31 @@
       }
     }
 
-    function atualizarFiltroTipos() {
-      const select = document.getElementById("filterTipo");
-      const valorAtual = select.value;
+    function atualizarFiltros() {
+      const selectTipo = document.getElementById("filterTipo");
+      const tipoAtual = selectTipo.value;
       const tipos = [...new Set(fichasCache.map((f) => (f.TIPO || "").trim()).filter(Boolean))].sort();
 
-      select.innerHTML = '<option value="">Todos os tipos</option>';
+      selectTipo.innerHTML = '<option value="">Todos os tipos</option>';
       for (const t of tipos) {
         const opt = document.createElement("option");
         opt.value = t;
         opt.textContent = t;
-        if (t === valorAtual) opt.selected = true;
-        select.appendChild(opt);
+        if (t === tipoAtual) opt.selected = true;
+        selectTipo.appendChild(opt);
+      }
+
+      const selectCat = document.getElementById("filterCategoria");
+      const catAtual = selectCat.value;
+      const categorias = [...new Set(fichasCache.map((f) => (f.CATEGORIA || "").trim()).filter(Boolean))].sort();
+
+      selectCat.innerHTML = '<option value="">Todas as categorias</option>';
+      for (const c of categorias) {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        if (c === catAtual) opt.selected = true;
+        selectCat.appendChild(opt);
       }
     }
 
@@ -597,10 +665,12 @@
     function renderFichas() {
       const termo = (document.getElementById("searchInput").value || "").toLowerCase().trim();
       const tipoFiltro = document.getElementById("filterTipo").value;
+      const catFiltro = document.getElementById("filterCategoria").value;
       const container = document.getElementById("fichasContainer");
 
       const filtradas = fichasCache.filter((f) => {
         if (tipoFiltro && (f.TIPO || "").trim() !== tipoFiltro) return false;
+        if (catFiltro && (f.CATEGORIA || "").trim() !== catFiltro) return false;
         if (!termo) return true;
         const blob = [f.NOME, f.TIPO, f.CATEGORIA, f.INGREDIENTES, f.MODO_PREPARO, f.OBSERVACOES]
           .join(" ")
@@ -614,83 +684,204 @@
       }
 
       container.innerHTML = filtradas.map((f) => {
-        const itens = parseIngredientes(f.INGREDIENTES);
-        const fotoUrl = (f.FOTO_URL || "").trim();
-
-        const fotoHtml = fotoUrl
-          ? `<div class="ficha-foto-wrap">
-              <img class="ficha-foto" src="${escapeHtml(fotoUrl)}" alt="${escapeHtml(f.NOME)}" loading="lazy" onerror="this.closest('.ficha-foto-wrap').style.display='none'" />
-            </div>`
-          : "";
-
-        const tabelaHtml = itens.length
-          ? `<table class="ing-table">
-              <thead>
-                <tr>
-                  <th>Ingrediente</th>
-                  <th>Qtd</th>
-                  <th>Medida</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${itens.map((i) => `
-                  <tr>
-                    <td>${escapeHtml(i.item)}</td>
-                    <td>${escapeHtml(i.qtd)}</td>
-                    <td>${escapeHtml(i.medida)}</td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>`
-          : "<p class='pre-text'>Sem ingredientes cadastrados.</p>";
-
         return `
-          <article class="ficha-card">
-            <div class="ficha-header">
-              <h3 class="ficha-title">${escapeHtml(f.NOME)}</h3>
-            </div>
-
-            ${fotoHtml}
-
-            <div class="meta-line">
-              ${f.TIPO ? `<span class="tag">Tipo: ${escapeHtml(f.TIPO)}</span>` : ""}
-              ${f.CATEGORIA ? `<span class="tag">Cat: ${escapeHtml(f.CATEGORIA)}</span>` : ""}
-              ${f.TEMPO_PREPARO ? `<span class="tag">Tempo: ${escapeHtml(f.TEMPO_PREPARO)}</span>` : ""}
-              ${f.VALIDADE ? `<span class="tag">Validade: ${escapeHtml(f.VALIDADE)}</span>` : ""}
-            </div>
-
-            ${f.OBSERVACOES ? `
-              <div>
-                <div class="section-label">Observações</div>
-                <p class="pre-text">${escapeHtml(f.OBSERVACOES)}</p>
+          <button type="button" class="ficha-list-item" onclick="abrirFichaModal(${f.row})">
+            <div class="ficha-list-main">
+              <span class="ficha-list-title">${escapeHtml(f.NOME)}</span>
+              <div class="meta-line">
+                ${f.TIPO ? `<span class="tag">Tipo: ${escapeHtml(f.TIPO)}</span>` : ""}
+                ${f.CATEGORIA ? `<span class="tag">Cat: ${escapeHtml(f.CATEGORIA)}</span>` : ""}
               </div>
-            ` : ""}
-
-            <div>
-              <div class="section-label">Itens do Preparo</div>
-              ${tabelaHtml}
             </div>
-
-            ${f.MODO_PREPARO ? `
-              <div>
-                <div class="section-label">Modo de Preparo</div>
-                <p class="pre-text">${escapeHtml(f.MODO_PREPARO)}</p>
-              </div>
-            ` : ""}
-
-            <div class="meta-line">
-              ${f.CRIACAO ? `<span>Criação: ${escapeHtml(f.CRIACAO)}</span>` : ""} ${f.ATUALIZACAO ? `<span>Atualização: ${escapeHtml(f.ATUALIZACAO)}</span>` : ""}
-            </div>
-
-            <div class="card-actions">
-              <button type="button" onclick="editarFicha(${f.row})">Editar</button>
-              <button type="button" class="danger" onclick="excluirFicha(${f.row}, '${escapeHtml(f.NOME).replace(/'/g, "\\'")}')">Excluir</button>
-            </div>
-          </article>
+            <span class="ficha-list-arrow">Abrir ficha →</span>
+          </button>
         `;
       }).join("");
     }
 
+    function abrirFichaModal(rowNum) {
+      const f = fichasCache.find((item) => Number(item.row) === Number(rowNum));
+      if (!f) return;
+
+      const itens = parseIngredientes(f.INGREDIENTES);
+      const caminhoFoto = resolverCaminhoFoto(f.FOTO_URL);
+
+      const fotoHtml = caminhoFoto
+        ? `<div class="ficha-foto-wrap">
+            <img class="ficha-foto" src="${escapeHtml(caminhoFoto)}" alt="${escapeHtml(f.NOME)}" loading="lazy" onerror="this.closest('.ficha-foto-wrap').style.display='none'" />
+          </div>`
+        : "";
+
+      const tabelaHtml = itens.length
+        ? `<table class="ing-table">
+            <thead>
+              <tr>
+                <th>Ingrediente</th>
+                <th>Qtd</th>
+                <th>Medida</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${itens.map((i) => `
+                <tr>
+                  <td>${escapeHtml(i.item)}</td>
+                  <td>${escapeHtml(i.qtd)}</td>
+                  <td>${escapeHtml(i.medida)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>`
+        : "<p class='pre-text'>Sem ingredientes cadastrados.</p>";
+
+      document.getElementById("viewModalHeader").innerHTML = `
+        <h2 class="ficha-title">${escapeHtml(f.NOME)}</h2>
+      `;
+
+      document.getElementById("viewModalBody").innerHTML = `
+        <div class="ficha-detalhe">
+          ${fotoHtml}
+
+          <div class="meta-line">
+            ${f.TIPO ? `<span class="tag">Tipo: ${escapeHtml(f.TIPO)}</span>` : ""}
+            ${f.CATEGORIA ? `<span class="tag">Cat: ${escapeHtml(f.CATEGORIA)}</span>` : ""}
+            ${f.TEMPO_PREPARO ? `<span class="tag">Tempo: ${escapeHtml(f.TEMPO_PREPARO)}</span>` : ""}
+            ${f.VALIDADE ? `<span class="tag">Validade: ${escapeHtml(f.VALIDADE)}</span>` : ""}
+          </div>
+
+          ${f.OBSERVACOES ? `
+            <div>
+              <div class="section-label">Observações</div>
+              <p class="pre-text">${escapeHtml(f.OBSERVACOES)}</p>
+            </div>
+          ` : ""}
+
+          <div>
+            <div class="section-label">Itens do Preparo</div>
+            ${tabelaHtml}
+          </div>
+
+          ${f.MODO_PREPARO ? `
+            <div>
+              <div class="section-label">Modo de Preparo</div>
+              <p class="pre-text">${escapeHtml(f.MODO_PREPARO)}</p>
+            </div>
+          ` : ""}
+
+          <div class="meta-line">
+            ${f.CRIACAO ? `<span>Criação: ${escapeHtml(f.CRIACAO)}</span>` : ""}
+            ${f.ATUALIZACAO ? `<span>Atualização: ${escapeHtml(f.ATUALIZACAO)}</span>` : ""}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("viewModalBody").scrollTop = 0;
+
+      document.getElementById("viewModalActions").innerHTML = `
+        <button type="button" onclick="closeViewModal(); editarFicha(${f.row});">Editar</button>
+        <button type="button" class="danger" onclick="excluirFicha(${f.row}, '${escapeHtml(f.NOME).replace(/'/g, "\\'")}', true)">Excluir</button>
+      `;
+
+      document.getElementById("viewModalBackdrop").classList.add("open");
+    }
+
+    function closeViewModal() {
+      document.getElementById("viewModalBackdrop").classList.remove("open");
+    }
+
     function openForm(ficha = null) {
       document.getElementById("modalTitle").textContent = ficha ? "Editar Ficha Técnica" : "Nova Ficha Técnica";
-      document.
+      document.getElementById("editRow").value = ficha ? ficha.row : "";
+      document.getElementById("f_NOME").value = ficha ? ficha.NOME : "";
+      document.getElementById("f_TIPO").value = ficha ? ficha.TIPO : "";
+      document.getElementById("f_CATEGORIA").value = ficha ? ficha.CATEGORIA : "";
+      document.getElementById("f_TEMPO_PREPARO").value = ficha ? ficha.TEMPO_PREPARO : "";
+      document.getElementById("f_VALIDADE").value = ficha ? ficha.VALIDADE : "";
+      document.getElementById("f_CRIACAO").value = ficha ? ficha.CRIACAO : "";
+      document.getElementById("f_ATUALIZACAO").value = ficha ? ficha.ATUALIZACAO : "";
+      document.getElementById("f_FOTO_URL").value = ficha ? ficha.FOTO_URL : "";
+      document.getElementById("f_OBSERVACOES").value = ficha ? ficha.OBSERVACOES : "";
+      document.getElementById("f_INGREDIENTES").value = ficha ? ficha.INGREDIENTES : "";
+      document.getElementById("f_MODO_PREPARO").value = ficha ? ficha.MODO_PREPARO : "";
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeForm() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    function editarFicha(rowNum) {
+      const ficha = fichasCache.find((item) => Number(item.row) === Number(rowNum));
+      if (ficha) openForm(ficha);
+    }
+
+    async function enviarAcao(corpo) {
+      const url = getApiUrl();
+      if (!url) {
+        mostrarMensagem("Configure a URL da API (/exec) em API_URL_PADRAO antes de salvar na planilha.", "err");
+        return null;
+      }
+
+      const pin = document.getElementById("pinInput").value.trim();
+      const payload = { ...corpo, pin };
+
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await resp.json();
+      if (!data.ok) {
+        throw new Error(data.erro || "Operação recusada pela API.");
+      }
+      return data;
+    }
+
+    async function salvarFicha(event) {
+      event.preventDefault();
+      const rowVal = document.getElementById("editRow").value;
+      const ficha = {
+        NOME: document.getElementById("f_NOME").value.trim(),
+        TIPO: document.getElementById("f_TIPO").value.trim(),
+        CATEGORIA: document.getElementById("f_CATEGORIA").value.trim(),
+        TEMPO_PREPARO: document.getElementById("f_TEMPO_PREPARO").value.trim(),
+        VALIDADE: document.getElementById("f_VALIDADE").value.trim(),
+        CRIACAO: document.getElementById("f_CRIACAO").value.trim(),
+        ATUALIZACAO: document.getElementById("f_ATUALIZACAO").value.trim(),
+        OBSERVACOES: document.getElementById("f_OBSERVACOES").value.trim(),
+        INGREDIENTES: document.getElementById("f_INGREDIENTES").value.trim(),
+        MODO_PREPARO: document.getElementById("f_MODO_PREPARO").value.trim(),
+        FOTO_URL: document.getElementById("f_FOTO_URL").value.trim()
+      };
+
+      try {
+        if (rowVal) {
+          await enviarAcao({ action: "update", row: Number(rowVal), ficha });
+          mostrarMensagem("Ficha atualizada com sucesso na aba DB_FICHAS.", "ok");
+        } else {
+          await enviarAcao({ action: "create", ficha });
+          mostrarMensagem("Nova ficha criada com sucesso na aba DB_FICHAS.", "ok");
+        }
+        closeForm();
+        await carregarFichas();
+      } catch (err) {
+        mostrarMensagem("Erro ao salvar: " + err.message, "err");
+      }
+    }
+
+    async function excluirFicha(rowNum, nome, fecharModal = false) {
+      if (!confirm("Excluir a ficha '" + nome + "' da aba DB_FICHAS?")) return;
+      try {
+        await enviarAcao({ action: "delete", row: Number(rowNum) });
+        if (fecharModal) closeViewModal();
+        mostrarMensagem("Ficha excluída da aba DB_FICHAS.", "ok");
+        await carregarFichas();
+      } catch (err) {
+        mostrarMensagem("Erro ao excluir: " + err.message, "err");
+      }
+    }
+
+    carregarFichas();
+  </script>
+</body>
+</html>
