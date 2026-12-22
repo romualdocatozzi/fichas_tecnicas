@@ -124,6 +124,12 @@
       .ficha-topo-grid {
         grid-template-columns: 1fr;
       }
+
+      .ficha-list-main {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
     }
 
     .toolbar {
@@ -164,12 +170,12 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 12px 14px;
+      padding: 11px 14px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
 
     .ficha-list-item:hover {
@@ -178,21 +184,19 @@
     }
 
     .ficha-list-main {
+      flex: 1 1 auto;
       display: flex;
-      flex-direction: column;
-      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 220px;
     }
 
     .ficha-list-title {
       font-size: 1rem;
       font-weight: bold;
       color: #ff9d5c;
-    }
-
-    .ficha-list-arrow {
-      font-size: 0.85rem;
-      color: var(--muted);
-      font-weight: 600;
     }
 
     .meta-line {
@@ -203,12 +207,23 @@
       color: var(--muted);
     }
 
+    .ficha-list-item .meta-line {
+      gap: 5px;
+      font-size: 9pt;
+    }
+
     .tag {
       background: var(--surface-2);
       padding: 3px 8px;
       border-radius: 4px;
       border: 1px solid var(--border);
       font-size: 12pt;
+    }
+
+    .ficha-list-item .tag {
+      padding: 2px 6px;
+      font-size: 9pt;
+      line-height: 1.25;
     }
 
     /* Detalhes da ficha (modal e página A4) */
@@ -928,7 +943,6 @@
                 ${f.CATEGORIA ? `<span class="tag">Cat: ${escapeHtml(f.CATEGORIA)}</span>` : ""}
               </div>
             </div>
-            <span class="ficha-list-arrow">Abrir ficha →</span>
           </button>
         `;
       }).join("");
