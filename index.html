@@ -164,7 +164,7 @@
 
     .toolbar select {
       width: auto;
-      max-width: 175px;
+      max-width: 185px;
     }
 
     .msg-banner {
@@ -312,22 +312,32 @@
       }
 
       .toolbar input[type="search"] {
-        min-width: 100%;
-        flex: 1 1 100%;
+        order: 1;
+        min-width: 0;
+        flex: 1 1 auto;
+        width: auto;
         height: 32px;
         padding: 0 9px;
         font-size: 0.84rem;
       }
 
-      .toolbar select,
       .toolbar button {
+        order: 2;
+        flex: 0 0 auto;
         height: 32px;
-        padding: 0 8px;
+        padding: 0 10px;
         font-size: 0.82rem;
       }
 
       .toolbar select {
-        max-width: 145px;
+        order: 3;
+        min-width: 0;
+        flex: 1 1 calc(50% - 3px);
+        max-width: calc(50% - 3px);
+        width: calc(50% - 3px);
+        height: 32px;
+        padding: 0 8px;
+        font-size: 0.82rem;
       }
 
       .modal.modal-ficha .ficha-topo-grid,
