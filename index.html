@@ -125,10 +125,23 @@
         grid-template-columns: 1fr;
       }
 
+      .ficha-list-item {
+        justify-content: flex-start;
+        text-align: left;
+      }
+
       .ficha-list-main {
+        width: 100%;
         flex-direction: column;
         align-items: flex-start;
+        justify-content: flex-start;
+        text-align: left;
         gap: 6px;
+      }
+
+      .ficha-list-item .meta-line {
+        justify-content: flex-start;
+        text-align: left;
       }
     }
 
@@ -184,11 +197,13 @@
     }
 
     .ficha-list-main {
+      width: 100%;
       flex: 1 1 auto;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      text-align: left;
       gap: 10px;
       min-width: 220px;
     }
@@ -197,6 +212,7 @@
       font-size: 1rem;
       font-weight: bold;
       color: #ff9d5c;
+      text-align: left;
     }
 
     .meta-line {
