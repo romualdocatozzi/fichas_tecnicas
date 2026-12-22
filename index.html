@@ -301,17 +301,19 @@
 
       .ficha-topo-grid,
       .ficha-topo-grid.sem-foto {
-        grid-template-columns: minmax(0, 1fr);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
       }
 
       .ficha-detalhes-col,
       .ficha-foto-wrap {
-        min-width: 0;
         width: 100%;
+        max-width: 100%;
       }
 
       .ficha-foto {
-        max-height: 220px;
+        max-height: 210px;
       }
 
       .ficha-list-item {
