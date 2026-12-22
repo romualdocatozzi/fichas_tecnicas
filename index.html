@@ -29,6 +29,10 @@
       font-size: 12pt;
     }
 
+    .crud-locked {
+      display: none !important;
+    }
+
     /* Barra superior */
     .topbar {
       background: var(--surface);
@@ -579,7 +583,7 @@
 
     <div class="controls">
       <button type="button" id="btnPrintPdfDireto" class="primary" onclick="abrirImpressaoDireta()">Imprimir/PDF</button>
-      <button type="button" class="primary btn-crud" onclick="openForm()">+ Nova Ficha</button>
+      <button type="button" class="primary btn-crud crud-locked" onclick="openForm()">+ Nova Ficha</button>
     </div>
   </header>
 
@@ -592,7 +596,7 @@
       <select id="filterCategoria" onchange="renderFichas()">
         <option value="">Todas as categorias</option>
       </select>
-      <input type="password" id="pinInput" placeholder="PIN (se houver)" title="PIN de edição configurado no Apps Script" />
+      <input type="password" id="pinInput" placeholder="PIN (se houver)" title="PIN de edição configurado no Apps Script" oninput="atualizarPermissaoCrud()" />
       <button type="button" onclick="carregarFichas()">Atualizar</button>
     </div>
 
@@ -689,6 +693,7 @@
   <script>
     const API_URL_PADRAO = "https://script.google.com/macros/s/AKfycbxln8jcWN5Xv6ra2aCDjoTBwd8gKNpvNcVSVwuvp-jFFKwcF7Ds5FcUUuYVIwVHpgGV/exec";
     const PASTA_IMAGENS = "IMGS/";
+    const PIN_LIBERACAO_TELA = "1226";
 
     const FICHAS_EXEMPLO = [
       {
@@ -710,6 +715,18 @@
     let fichasCache = [];
     let fichasFiltradasAtual = [];
     let fichaAbertaRow = null;
+
+    function isCrudLiberado() {
+      const pinInput = document.getElementById("pinInput");
+      return Boolean(pinInput && pinInput.value.trim() === PIN_LIBERACAO_TELA);
+    }
+
+    function atualizarPermissaoCrud() {
+      const liberado = isCrudLiberado();
+      document.querySelectorAll(".btn-crud").forEach((btn) => {
+        btn.classList.toggle("crud-locked", !liberado);
+      });
+    }
 
     function getApiUrl() {
       const padrao = API_URL_PADRAO.trim();
@@ -754,6 +771,7 @@
         mostrarMensagem("URL da API ainda não configurada em API_URL_PADRAO. Exibindo ficha de exemplo.", "err");
         atualizarFiltros();
         renderFichas();
+        atualizarPermissaoCrud();
         return;
       }
 
@@ -770,6 +788,7 @@
         badge.textContent = "Conectado (" + fichasCache.length + " fichas)";
         atualizarFiltros();
         renderFichas();
+        atualizarPermissaoCrud();
       } catch (err) {
         badge.textContent = "Erro de conexão";
         mostrarMensagem("Falha ao buscar fichas: " + err.message, "err");
@@ -986,10 +1005,11 @@
       document.getElementById("viewModalBody").innerHTML = montarDetalheFichaHtml(f, false);
       document.getElementById("viewModalBody").scrollTop = 0;
 
+      const lockedClass = isCrudLiberado() ? "" : "crud-locked";
       document.getElementById("viewModalActions").innerHTML = `
         <button type="button" class="primary" onclick="imprimirFichaEspecifica(${f.row})">Imprimir/PDF</button>
-        <button type="button" onclick="closeViewModal(); editarFicha(${f.row});">Editar</button>
-        <button type="button" class="danger" onclick="excluirFicha(${f.row}, '${escapeHtml(f.NOME).replace(/'/g, "\\'")}', true)">Excluir</button>
+        <button type="button" class="btn-crud ${lockedClass}" onclick="closeViewModal(); editarFicha(${f.row});">Editar</button>
+        <button type="button" class="danger btn-crud ${lockedClass}" onclick="excluirFicha(${f.row}, '${escapeHtml(f.NOME).replace(/'/g, "\\'")}', true)">Excluir</button>
       `;
 
       document.getElementById("viewModalBackdrop").classList.add("open");
@@ -1001,6 +1021,10 @@
     }
 
     function openForm(ficha = null) {
+      if (!isCrudLiberado()) {
+        mostrarMensagem("Digite o PIN 1226 para criar ou editar fichas.", "err");
+        return;
+      }
       document.getElementById("modalTitle").textContent = ficha ? "Editar Ficha Técnica" : "Nova Ficha Técnica";
       document.getElementById("editRow").value = ficha ? ficha.row : "";
       document.getElementById("f_NOME").value = ficha ? ficha.NOME : "";
@@ -1093,6 +1117,7 @@
       }
     }
 
+    atualizarPermissaoCrud();
     carregarFichas();
   </script>
 </body>
