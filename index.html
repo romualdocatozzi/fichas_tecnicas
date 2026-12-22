@@ -255,6 +255,37 @@
       line-height: 1.25;
     }
 
+    /* Detalhes da ficha (modal e página A4) */
+    .ficha-detalhe {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 12pt;
+    }
+
+    .ficha-topo-grid {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .ficha-topo-grid.sem-foto {
+      grid-template-columns: 1fr;
+    }
+
+    .ficha-detalhes-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12pt;
+    }
+
+    .detalhe-item {
+      font-size: 12pt;
+      line-height: 1.4;
+    }
+
     @media (max-width: 768px) {
       .container {
         max-width: 100%;
@@ -299,21 +330,20 @@
         max-width: 145px;
       }
 
-      .ficha-topo-grid,
-      .ficha-topo-grid.sem-foto {
-        display: flex;
-        flex-direction: column;
+      .modal.modal-ficha .ficha-topo-grid,
+      .modal.modal-ficha .ficha-topo-grid.sem-foto {
+        display: grid;
+        grid-template-columns: 1fr;
         gap: 10px;
       }
 
-      .ficha-detalhes-col,
-      .ficha-foto-wrap {
+      .modal.modal-ficha .ficha-detalhes-col,
+      .modal.modal-ficha .ficha-foto-wrap {
         width: 100%;
-        max-width: 100%;
       }
 
-      .ficha-foto {
-        max-height: 210px;
+      .modal.modal-ficha .ficha-foto {
+        max-height: 220px;
       }
 
       .ficha-list-item {
@@ -341,37 +371,6 @@
         justify-content: flex-start;
         text-align: left;
       }
-    }
-
-    /* Detalhes da ficha (modal e página A4) */
-    .ficha-detalhe {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      font-size: 12pt;
-    }
-
-    .ficha-topo-grid {
-      display: grid;
-      grid-template-columns: 1fr 330px;
-      gap: 14px;
-      align-items: start;
-    }
-
-    .ficha-topo-grid.sem-foto {
-      grid-template-columns: 1fr;
-    }
-
-    .ficha-detalhes-col {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 12pt;
-    }
-
-    .detalhe-item {
-      font-size: 12pt;
-      line-height: 1.4;
     }
 
     .modal-sticky-header {
