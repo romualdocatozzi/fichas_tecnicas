@@ -304,7 +304,7 @@
       margin: 0;
     }
 
-    /* Contêiner de páginas A4: apenas visualização e impressão, sem CRUD */
+    /* Contêiner de páginas A4: apenas visualização e impressão/PDF, sem CRUD */
     #a4PagesContainer {
       display: none;
     }
@@ -326,39 +326,48 @@
       margin: 14px auto 20px;
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
       border-radius: 2px;
-      font-size: 12pt;
+      font-size: 10pt;
+      line-height: 1.4;
+    }
+
+    .a4-page-sheet .ficha-detalhe,
+    .a4-page-sheet .ficha-detalhes-col,
+    .a4-page-sheet .detalhe-item,
+    .a4-page-sheet .section-label,
+    .a4-page-sheet .pre-text,
+    .a4-page-sheet .meta-line,
+    .a4-page-sheet .tag,
+    .a4-page-sheet table.ing-table,
+    .a4-page-sheet table.ing-table th,
+    .a4-page-sheet table.ing-table td {
+      font-size: 10pt;
+      color: #111111;
     }
 
     .a4-page-sheet .ficha-title {
       color: #111111;
-      font-size: 1.3rem;
+      font-size: 14pt;
       border-bottom: 1.5px solid #222222;
       padding-bottom: 6px;
     }
 
     .a4-page-sheet .tag {
       background: #f2f2f2;
-      color: #222222;
       border-color: #bbbbbb;
     }
 
-    .a4-page-sheet .section-label { color: #111111; font-weight: 700; font-size: 12pt; }
-    .a4-page-sheet .detalhe-item,
-    .a4-page-sheet .pre-text,
-    .a4-page-sheet .meta-line { color: #111111; font-size: 12pt; }
+    .a4-page-sheet .section-label { font-weight: 700; }
     .a4-page-sheet .ficha-foto-wrap { border-color: #444444; background: #f7f7f7; }
     .a4-page-sheet .ficha-foto { max-height: 180px; }
 
     .a4-page-sheet table.ing-table th {
       background: #efefef;
-      color: #111111;
+      font-weight: 700;
     }
 
     .a4-page-sheet table.ing-table th,
     .a4-page-sheet table.ing-table td {
       border-color: #444444;
-      color: #111111;
-      font-size: 12pt;
     }
 
     /* Visual: Modo Celular */
@@ -381,7 +390,7 @@
       padding: 6px 16px 24px;
     }
 
-    /* Impressão: cada ficha na sua própria página A4 */
+    /* Impressão / PDF: cada ficha na sua própria página A4, corpo 10 exceto o título */
     @page {
       size: A4 portrait;
       margin: 10mm;
@@ -391,7 +400,7 @@
       body, body.view-a4, body.view-mobile {
         background: #ffffff !important;
         color: #000000 !important;
-        font-size: 12pt !important;
+        font-size: 10pt !important;
       }
 
       .topbar, .toolbar, .msg-banner, .container, .modal-backdrop, .a4-toolbar {
@@ -411,8 +420,26 @@
         padding: 4mm !important;
         box-shadow: none !important;
         border: none !important;
+        font-size: 10pt !important;
         break-after: page;
         page-break-after: always;
+      }
+
+      .a4-page-sheet .ficha-title {
+        font-size: 14pt !important;
+      }
+
+      .a4-page-sheet .ficha-detalhe,
+      .a4-page-sheet .ficha-detalhes-col,
+      .a4-page-sheet .detalhe-item,
+      .a4-page-sheet .section-label,
+      .a4-page-sheet .pre-text,
+      .a4-page-sheet .meta-line,
+      .a4-page-sheet .tag,
+      .a4-page-sheet table.ing-table,
+      .a4-page-sheet table.ing-table th,
+      .a4-page-sheet table.ing-table td {
+        font-size: 10pt !important;
       }
 
       .a4-page-sheet:last-child {
@@ -516,8 +543,7 @@
     <div class="controls">
       <button type="button" id="btnViewMobile" onclick="setView('mobile')">Celular</button>
       <button type="button" id="btnViewDesktop" class="active-view" onclick="setView('desktop')">Desktop</button>
-      <button type="button" id="btnViewA4" onclick="setView('a4')">Impressão A4</button>
-      <button type="button" onclick="imprimirTodasA4()">Imprimir / PDF</button>
+      <button type="button" id="btnViewA4" onclick="setView('a4')">Imprimir/PDF</button>
       <button type="button" class="primary btn-crud" onclick="openForm()">+ Nova Ficha</button>
     </div>
   </header>
@@ -540,10 +566,11 @@
     <section id="fichasContainer" class="fichas-list"></section>
   </main>
 
-  <!-- Visualização Impressão A4: todas as fichas técnicas, 1 por página, sem CRUD -->
-  <section id="a4PagesContainer" aria-label="Impressão A4 das Fichas Técnicas">
+  <!-- Visualização Imprimir/PDF: todas as fichas técnicas, 1 por página, sem CRUD -->
+  <section id="a4PagesContainer" aria-label="Impressão e PDF das Fichas Técnicas">
     <div class="a4-toolbar">
-      <button type="button" class="primary" onclick="imprimirTodasA4()">Imprimir todas as fichas (A4)</button>
+      <button type="button" class="primary" onclick="imprimirFichasA4()">Imprimir Fichas</button>
+      <button type="button" onclick="baixarPdfFichasA4()">Baixar PDF</button>
     </div>
     <div id="a4SheetsList"></div>
   </section>
@@ -804,6 +831,8 @@
           ${f.CATEGORIA ? `<div class="detalhe-item"><strong>Categoria:</strong> ${escapeHtml(f.CATEGORIA)}</div>` : ""}
           ${f.TEMPO_PREPARO ? `<div class="detalhe-item"><strong>Tempo:</strong> ${escapeHtml(f.TEMPO_PREPARO)}</div>` : ""}
           ${f.VALIDADE ? `<div class="detalhe-item"><strong>Validade:</strong> ${escapeHtml(f.VALIDADE)}</div>` : ""}
+          ${f.CRIACAO ? `<div class="detalhe-item"><strong>Criação:</strong> ${escapeHtml(f.CRIACAO)}</div>` : ""}
+          ${f.ATUALIZACAO ? `<div class="detalhe-item"><strong>Atualização:</strong> ${escapeHtml(f.ATUALIZACAO)}</div>` : ""}
         </div>
       `;
 
@@ -855,11 +884,6 @@
               <p class="pre-text">${escapeHtml(f.MODO_PREPARO)}</p>
             </div>
           ` : ""}
-
-          <div class="meta-line">
-            ${f.CRIACAO ? `<span><strong>Criação:</strong> ${escapeHtml(f.CRIACAO)}</span>` : ""}
-            ${f.ATUALIZACAO ? `<span><strong>Atualização:</strong> ${escapeHtml(f.ATUALIZACAO)}</span>` : ""}
-          </div>
         </div>
       `;
     }
@@ -888,13 +912,32 @@
       renderA4Pages(document.body.classList.contains("view-a4") ? fichasCache : fichasFiltradasAtual);
     }
 
-    function imprimirTodasA4() {
+    function imprimirFichasA4() {
       if (fichaAbertaRow !== null) {
         imprimirFichaEspecifica(fichaAbertaRow);
         return;
       }
       renderA4Pages(fichasCache);
       window.print();
+    }
+
+    function baixarPdfFichasA4() {
+      const tituloAnterior = document.title;
+      if (fichaAbertaRow !== null) {
+        const f = fichasCache.find((item) => Number(item.row) === Number(fichaAbertaRow));
+        if (f) {
+          document.title = (f.NOME || "Ficha_Tecnica").replace(/[\\/:*?"<>|]+/g, "_");
+          renderA4Pages([f]);
+          window.print();
+          document.title = tituloAnterior;
+          renderA4Pages(document.body.classList.contains("view-a4") ? fichasCache : fichasFiltradasAtual);
+          return;
+        }
+      }
+      document.title = "Fichas_Tecnicas_A4";
+      renderA4Pages(fichasCache);
+      window.print();
+      document.title = tituloAnterior;
     }
 
     function renderFichas() {
@@ -951,7 +994,7 @@
       document.getElementById("viewModalBody").scrollTop = 0;
 
       document.getElementById("viewModalActions").innerHTML = `
-        <button type="button" class="primary" onclick="imprimirFichaEspecifica(${f.row})">Imprimir A4</button>
+        <button type="button" class="primary" onclick="imprimirFichaEspecifica(${f.row})">Imprimir/PDF</button>
         <button type="button" onclick="closeViewModal(); editarFicha(${f.row});">Editar</button>
         <button type="button" class="danger" onclick="excluirFicha(${f.row}, '${escapeHtml(f.NOME).replace(/'/g, "\\'")}', true)">Excluir</button>
       `;
