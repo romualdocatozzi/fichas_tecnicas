@@ -115,36 +115,6 @@
       padding: 16px;
     }
 
-    @media (max-width: 600px) {
-      .container {
-        max-width: 100%;
-        padding: 12px;
-      }
-
-      .ficha-topo-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .ficha-list-item {
-        justify-content: flex-start;
-        text-align: left;
-      }
-
-      .ficha-list-main {
-        width: 100%;
-        flex-direction: column;
-        align-items: flex-start;
-        justify-content: flex-start;
-        text-align: left;
-        gap: 6px;
-      }
-
-      .ficha-list-item .meta-line {
-        justify-content: flex-start;
-        text-align: left;
-      }
-    }
-
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -187,7 +157,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: 12px;
     }
 
@@ -205,7 +175,7 @@
       justify-content: space-between;
       text-align: left;
       gap: 10px;
-      min-width: 220px;
+      min-width: 0;
     }
 
     .ficha-list-title {
@@ -218,9 +188,11 @@
     .meta-line {
       display: flex;
       flex-wrap: wrap;
+      justify-content: flex-start;
       gap: 6px;
       font-size: 12pt;
       color: var(--muted);
+      text-align: left;
     }
 
     .ficha-list-item .meta-line {
@@ -240,6 +212,43 @@
       padding: 2px 6px;
       font-size: 9pt;
       line-height: 1.25;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        max-width: 100%;
+        padding: 12px;
+      }
+
+      .ficha-topo-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .ficha-list-item {
+        display: block;
+        text-align: left;
+      }
+
+      .ficha-list-main {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+        text-align: left;
+        width: 100%;
+        gap: 6px;
+      }
+
+      .ficha-list-title {
+        width: 100%;
+        text-align: left;
+      }
+
+      .ficha-list-item .meta-line {
+        width: 100%;
+        justify-content: flex-start;
+        text-align: left;
+      }
     }
 
     /* Detalhes da ficha (modal e página A4) */
