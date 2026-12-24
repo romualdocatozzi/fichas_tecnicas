@@ -270,10 +270,6 @@
       align-items: start;
     }
 
-    .ficha-topo-grid.sem-foto {
-      grid-template-columns: 1fr;
-    }
-
     .ficha-detalhes-col {
       display: flex;
       flex-direction: column;
@@ -284,6 +280,45 @@
     .detalhe-item {
       font-size: 12pt;
       line-height: 1.4;
+    }
+
+    .ficha-foto-wrap {
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .ficha-foto {
+      display: block;
+      width: 100%;
+      max-height: 270px;
+      object-fit: cover;
+    }
+
+    .ficha-foto-placeholder {
+      width: 100%;
+      min-height: 165px;
+      border-radius: 8px;
+      border: 2px dashed #5d7388;
+      background: rgba(33, 44, 55, 0.45);
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px;
+      gap: 4px;
+      font-size: 0.85rem;
+      line-height: 1.35;
+    }
+
+    .ficha-foto-placeholder strong {
+      color: var(--text);
+      font-size: 0.9rem;
+      letter-spacing: 0.3px;
     }
 
     @media (max-width: 768px) {
@@ -340,20 +375,24 @@
         font-size: 0.82rem;
       }
 
-      .modal.modal-ficha .ficha-topo-grid,
-      .modal.modal-ficha .ficha-topo-grid.sem-foto {
+      .modal.modal-ficha .ficha-topo-grid {
         display: grid;
         grid-template-columns: 1fr;
         gap: 10px;
       }
 
       .modal.modal-ficha .ficha-detalhes-col,
-      .modal.modal-ficha .ficha-foto-wrap {
+      .modal.modal-ficha .ficha-foto-wrap,
+      .modal.modal-ficha .ficha-foto-placeholder {
         width: 100%;
       }
 
       .modal.modal-ficha .ficha-foto {
         max-height: 220px;
+      }
+
+      .modal.modal-ficha .ficha-foto-placeholder {
+        min-height: 140px;
       }
 
       .ficha-list-item {
@@ -406,21 +445,6 @@
       padding: 14px 18px;
       overflow-y: auto;
       flex: 1 1 auto;
-    }
-
-    .ficha-foto-wrap {
-      width: 100%;
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-    }
-
-    .ficha-foto {
-      display: block;
-      width: 100%;
-      max-height: 270px;
-      object-fit: cover;
     }
 
     table.ing-table {
@@ -483,10 +507,6 @@
       gap: 10px;
     }
 
-    .a4-page-sheet .ficha-topo-grid.sem-foto {
-      grid-template-columns: 1fr;
-    }
-
     .a4-page-sheet .ficha-detalhes-col {
       gap: 3px;
       font-size: 10pt;
@@ -500,10 +520,18 @@
     .a4-page-sheet .tag,
     .a4-page-sheet table.ing-table,
     .a4-page-sheet table.ing-table th,
-    .a4-page-sheet table.ing-table td {
+    .a4-page-sheet table.ing-table td,
+    .a4-page-sheet .ficha-foto-placeholder,
+    .a4-page-sheet .ficha-foto-placeholder strong {
       font-size: 10pt;
       line-height: 1.3;
       color: #111111;
+    }
+
+    .a4-page-sheet .ficha-foto-placeholder {
+      min-height: 115px;
+      border-color: #666666;
+      background: #fafafa;
     }
 
     .a4-page-sheet table.ing-table th,
@@ -944,16 +972,25 @@
         .replace(/"/g, "&quot;");
     }
 
+    function montarMarcacaoFotoHtml(detalheExtra = "") {
+      return `
+        <div class="ficha-foto-placeholder">
+          <strong>FOTO ILUSTRATIVA</strong>
+          <span>800x600 pixels com 150dpi</span>
+          ${detalheExtra ? `<span>${escapeHtml(detalheExtra)}</span>` : ""}
+        </div>
+      `;
+    }
+
     function montarDetalheFichaHtml(f, incluirTituloNoCorpo = false) {
       const itens = parseIngredientes(f.INGREDIENTES);
       const caminhoFoto = resolverCaminhoFoto(f.FOTO_URL);
-      const temFoto = Boolean(caminhoFoto);
 
-      const fotoHtml = temFoto
+      const fotoHtml = caminhoFoto
         ? `<div class="ficha-foto-wrap">
-            <img class="ficha-foto" src="${escapeHtml(caminhoFoto)}" alt="${escapeHtml(f.NOME)}" onerror="this.closest('.ficha-foto-wrap').style.display='none'; this.closest('.ficha-topo-grid').classList.add('sem-foto');" />
+            <img class="ficha-foto" src="${escapeHtml(caminhoFoto)}" alt="${escapeHtml(f.NOME)}" onerror="this.closest('.ficha-foto-wrap').outerHTML = montarMarcacaoFotoHtml('Arquivo não encontrado: ${escapeHtml(f.FOTO_URL)}');" />
           </div>`
-        : "";
+        : montarMarcacaoFotoHtml("");
 
       const detalhesEsquerdaHtml = `
         <div class="ficha-detalhes-col">
@@ -991,7 +1028,7 @@
         <div class="ficha-detalhe">
           ${incluirTituloNoCorpo ? `<h2 class="ficha-title">${escapeHtml(f.NOME)}</h2>` : ""}
 
-          <div class="ficha-topo-grid ${temFoto ? "" : "sem-foto"}">
+          <div class="ficha-topo-grid">
             ${detalhesEsquerdaHtml}
             ${fotoHtml}
           </div>
