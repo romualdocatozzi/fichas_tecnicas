@@ -987,61 +987,6 @@
       `;
     }
 
-    function aplicarLarguraFixaColunas(tabelaEl) {
-      if (!tabelaEl) return;
-
-      const linhas = Array.from(tabelaEl.querySelectorAll("tr"));
-      if (!linhas.length) return;
-
-      const numColunas = Math.max(...linhas.map((tr) => tr.children.length));
-      if (numColunas < 1) return;
-
-      const estiloBase = getComputedStyle(tabelaEl.querySelector("th, td") || tabelaEl);
-      const medidor = document.createElement("span");
-      medidor.style.position = "absolute";
-      medidor.style.visibility = "hidden";
-      medidor.style.whiteSpace = "nowrap";
-      medidor.style.fontFamily = estiloBase.fontFamily;
-      medidor.style.fontSize = estiloBase.fontSize;
-      medidor.style.fontWeight = "700";
-      medidor.style.padding = estiloBase.padding;
-      document.body.appendChild(medidor);
-
-      const largurasMax = new Array(numColunas).fill(0);
-
-      linhas.forEach((tr) => {
-        Array.from(tr.children).forEach((celula, idx) => {
-          const isHeader = celula.tagName === "TH";
-          medidor.style.fontWeight = isHeader ? "700" : getComputedStyle(celula).fontWeight;
-          medidor.textContent = (celula.textContent || "").trim() || " ";
-          const larguraTexto = Math.ceil(medidor.getBoundingClientRect().width) + 18;
-          if (larguraTexto > largurasMax[idx]) {
-            largurasMax[idx] = larguraTexto;
-          }
-        });
-      });
-
-      document.body.removeChild(medidor);
-
-      const larguraDisponivel = tabelaEl.parentElement ? tabelaEl.parentElement.clientWidth : tabelaEl.clientWidth;
-      const somaDesejada = largurasMax.reduce((acc, v) => acc + v, 0);
-
-      let largurasFinais = largurasMax;
-      if (larguraDisponivel > 0 && somaDesejada > larguraDisponivel) {
-        const fator = larguraDisponivel / somaDesejada;
-        largurasFinais = largurasMax.map((v) => Math.max(48, Math.floor(v * fator)));
-      }
-
-      let colgroup = tabelaEl.querySelector("colgroup");
-      if (!colgroup) {
-        colgroup = document.createElement("colgroup");
-        tabelaEl.prepend(colgroup);
-      }
-      colgroup.innerHTML = largurasFinais
-        .map((px) => `<col style="width: ${px}px;" />`)
-        .join("");
-    }
-
     function montarDetalheFichaHtml(f, incluirTituloNoCorpo = false) {
       const itens = parseIngredientes(f.INGREDIENTES);
       const caminhoFoto = resolverCaminhoFoto(f.FOTO_URL);
@@ -1065,6 +1010,11 @@
 
       const tabelaHtml = itens.length
         ? `<table class="ing-table">
+            <colgroup>
+              <col />
+              <col style="width: 72px;" />
+              <col style="width: 84px;" />
+            </colgroup>
             <thead>
               <tr>
                 <th>Ingrediente</th>
@@ -1129,8 +1079,6 @@
           ${montarDetalheFichaHtml(f, true)}
         </article>
       `).join("");
-
-      sheetsContainer.querySelectorAll("table.ing-table").forEach(aplicarLarguraFixaColunas);
     }
 
     function imprimirFichaEspecifica(rowNum) {
@@ -1209,7 +1157,6 @@
       `;
 
       document.getElementById("viewModalBackdrop").classList.add("open");
-      document.querySelectorAll("#viewModalBody table.ing-table").forEach(aplicarLarguraFixaColunas);
     }
 
     function closeViewModal() {
