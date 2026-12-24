@@ -960,7 +960,7 @@
         .map((linha) => linha.trim())
         .filter(Boolean)
         .map((linha) => {
-          const partes = linha.split("|").map((p) => p.trim());
+          const partes = linha.split("|").map((p) => p.trim().toLocaleUpperCase("pt-BR"));
           return {
             item: partes[0] || "",
             qtd: partes[1] || "",
@@ -1220,16 +1220,28 @@
     async function salvarFicha(event) {
       event.preventDefault();
       const rowVal = document.getElementById("editRow").value;
+      const ingredientesMaiusculos = document.getElementById("f_INGREDIENTES").value
+        .split(/\r?\n/)
+        .map((linha) => linha.trim())
+        .filter(Boolean)
+        .map((linha) =>
+          linha
+            .split("|")
+            .map((parte) => parte.trim().toLocaleUpperCase("pt-BR"))
+            .join(" | ")
+        )
+        .join("\n");
+
       const ficha = {
-        NOME: document.getElementById("f_NOME").value.trim(),
-        TIPO: document.getElementById("f_TIPO").value.trim(),
-        CATEGORIA: document.getElementById("f_CATEGORIA").value.trim(),
+        NOME: document.getElementById("f_NOME").value.trim().toLocaleUpperCase("pt-BR"),
+        TIPO: document.getElementById("f_TIPO").value.trim().toLocaleUpperCase("pt-BR"),
+        CATEGORIA: document.getElementById("f_CATEGORIA").value.trim().toLocaleUpperCase("pt-BR"),
         TEMPO_PREPARO: document.getElementById("f_TEMPO_PREPARO").value.trim(),
         VALIDADE: document.getElementById("f_VALIDADE").value.trim(),
         CRIACAO: document.getElementById("f_CRIACAO").value.trim(),
         ATUALIZACAO: document.getElementById("f_ATUALIZACAO").value.trim(),
         OBSERVACOES: document.getElementById("f_OBSERVACOES").value.trim(),
-        INGREDIENTES: document.getElementById("f_INGREDIENTES").value.trim(),
+        INGREDIENTES: ingredientesMaiusculos,
         MODO_PREPARO: document.getElementById("f_MODO_PREPARO").value.trim(),
         FOTO_URL: document.getElementById("f_FOTO_URL").value.trim()
       };
